@@ -8,12 +8,12 @@ export type Item = {
   createdAt: Date; updatedAt: Date;
 };
 
-type Row = {
+export type ItemRow = {
   id: string; collection_id: string; kind: ItemKind; text: string; key: string | null; content: unknown;
   source_sentence: string | null; my_note: string; starred: boolean; created_at: Date | string; updated_at: Date | string;
 };
 
-const toItem = (r: Row): Item => ({
+export const toItem = (r: ItemRow): Item => ({
   id: r.id, collectionId: r.collection_id, kind: r.kind, text: r.text, key: r.key, content: r.content,
   sourceSentence: r.source_sentence, myNote: r.my_note, starred: r.starred,
   createdAt: new Date(r.created_at), updatedAt: new Date(r.updated_at),
@@ -24,12 +24,12 @@ export async function inboxId(db: Db): Promise<string> {
 }
 
 export async function getItem(db: Db, id: string): Promise<Item | null> {
-  const rows = await db.query<Row>("select * from items where id::text = $1", [id]);
+  const rows = await db.query<ItemRow>("select * from items where id::text = $1", [id]);
   return rows[0] ? toItem(rows[0]) : null;
 }
 
 export async function findItemByKey(db: Db, key: string): Promise<Item | null> {
-  const rows = await db.query<Row>("select * from items where key = $1", [normalizeKey(key)]);
+  const rows = await db.query<ItemRow>("select * from items where key = $1", [normalizeKey(key)]);
   return rows[0] ? toItem(rows[0]) : null;
 }
 
@@ -37,7 +37,7 @@ export async function findItemByKey(db: Db, key: string): Promise<Item | null> {
 export async function insertWordItem(db: Db, { text, content }: { text: string; content: unknown }): Promise<Item> {
   const clean = normalizeText(text);
   const key = normalizeKey(clean);
-  const rows = await db.query<Row>(
+  const rows = await db.query<ItemRow>(
     `insert into items (collection_id, kind, text, key, content)
      values ((select id from collections where is_inbox), $1, $2, $3, $4)
      on conflict (key) where key is not null do nothing returning *`,

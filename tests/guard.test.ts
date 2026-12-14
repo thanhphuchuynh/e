@@ -7,7 +7,7 @@ const METHODS = ["GET", "POST", "PATCH", "PUT", "DELETE"] as const;
 
 test("found the API route files", () => {
   const own = Object.keys(routes).filter((p) => !p.includes("/api/auth/"));
-  expect(own.length).toBeGreaterThanOrEqual(4);
+  expect(own.length).toBeGreaterThanOrEqual(5);
 });
 
 test("every endpoint refuses a request with no session", async () => {
@@ -26,5 +26,5 @@ test("every endpoint refuses a request with no session", async () => {
       checked++;
     }
   }
-  expect(checked).toBeGreaterThanOrEqual(4);
+  expect(checked).toBeGreaterThanOrEqual(5);
 });
