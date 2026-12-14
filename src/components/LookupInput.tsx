@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AutoComplete, type RefSelectProps } from "antd";
 import { Spinner } from "./Spinner";
+import { suggest } from "@/lib/suggest";
 
 type Result = { status: "kept"; id: string } | { status: "not_recognized"; didYouMean: string[] } | { error: string };
 
@@ -11,11 +13,34 @@ export const isTextField = (el: Element | null) =>
 
 export function LookupInput({ big = false }: { big?: boolean }) {
   const router = useRouter();
-  const ref = useRef<HTMLInputElement>(null);
+  const ref = useRef<RefSelectProps>(null);
   const [value, setValue] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [last, setLast] = useState("");
+  const [typing, setTyping] = useState(false);
+  const [lists, setLists] = useState<{ kept: string[]; words: string[] } | null>(null);
+  const loading = useRef(false);
+  const inflight = useRef(false);
+
+  // Both lists load once, on first focus.
+  function loadLists() {
+    if (loading.current) return;
+    loading.current = true;
+    const get = (url: string, read: (r: Response) => Promise<string[]>) =>
+      fetch(url).then((r) => (r.ok ? read(r) : [])).catch(() => [] as string[]);
+    Promise.all([
+      get("/api/kept-words", (r) => r.json()),
+      get("/words.txt", async (r) => (await r.text()).split("\n").filter(Boolean)),
+    ]).then(([kept, words]) => setLists({ kept, words }));
+  }
+  // The typed text leads the list: antd activates the first option that starts with it, so a plain Enter keeps what was typed.
+  const found = typing && lists ? suggest(value, lists.kept, lists.words) : [];
+  const typed = value.trim().toLowerCase();
+  const options = found.length === 0 ? [] : [
+    { value, label: <span className="dim">{value}</span> },
+    ...found.filter((w) => w.toLowerCase() !== typed).map((w) => ({ value: w })),
+  ];
 
   // "/" focuses the input from anywhere, unless typing in another field.
   useEffect(() => {
@@ -27,7 +52,8 @@ export function LookupInput({ big = false }: { big?: boolean }) {
   }, []);
 
   async function look(input: string) {
-    if (!input.trim() || busy) return;
+    if (!input.trim() || inflight.current) return;
+    inflight.current = true; setTyping(false);
     setBusy(true); setResult(null); setLast(input);
     try {
       const res = await fetch("/api/lookup", {
@@ -39,22 +65,30 @@ export function LookupInput({ big = false }: { big?: boolean }) {
     } catch {
       setResult({ error: "No connection. Try again." });
     } finally {
-      setBusy(false);
+      setBusy(false); inflight.current = false;
     }
   }
 
   return (
     <div style={{ width: "100%", maxWidth: big ? 640 : 520, position: "relative" }}>
-      <label style={{
+      <label className="lookup" style={{
         display: "flex", alignItems: "center", gap: 8, border: "1px solid var(--k-line)", background: "var(--k-panel)",
         padding: big ? "10px 14px" : "4px 10px", fontSize: big ? 17 : 13,
       }}>
         <span style={{ color: "var(--k-acc)" }}>❯</span>
-        <input
-          ref={ref} value={value} autoFocus={big} aria-label="type a word or paste text"
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => { if (e.key === "Enter") look(value); }}
-          style={{ flex: 1, background: "none", border: 0, outline: 0, color: "inherit", font: "inherit" }}
+        <AutoComplete
+          ref={ref} value={value} options={options} open={options.length > 0} defaultActiveFirstOption={false}
+          variant="borderless" listHeight={320} popupMatchSelectWidth={false} autoFocus={big}
+          aria-label="type a word or paste text" style={{ flex: 1, fontSize: "inherit" }}
+          onFocus={loadLists}
+          onChange={(v: string) => { setValue(v); setTyping(true); }}
+          onSelect={(w: string) => { setValue(w); look(w); }}
+          onBlur={() => setTyping(false)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setTyping(false);
+            // An active suggestion is looked up by onSelect; the timeout lets it go first.
+            if (e.key === "Enter") { const v = (e.target as HTMLInputElement).value; setTimeout(() => look(v)); }
+          }}
         />
         <span className="dim">{big ? "↵" : "/"}</span>
       </label>

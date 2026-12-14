@@ -58,3 +58,7 @@ a:hover { color: var(--k-acc); }
 .chip { display: inline-block; border: 1px solid var(--k-line); padding: 0 8px; margin: 0 6px 6px 0; }
 .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; max-width: 1100px; }
 @media (max-width: 720px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
+
+/* lookup input: the box shows focus, not antd's inner outline */
+.lookup .ant-select { outline: none !important; }
+.lookup:focus-within { border-color: color-mix(in srgb, var(--k-acc) 55%, var(--k-line)) !important; }
