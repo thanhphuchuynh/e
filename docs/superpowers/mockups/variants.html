@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Màn hình đoạn văn: 4 kiểu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:14px/1.5 var(--font-sans,system-ui,sans-serif)}
+body.solo{padding:20px 24px}
+.intro{color:var(--muted-foreground,#666);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(500px,100%),1fr));gap:26px 22px}
+.v h3{margin:0 0 2px;font-size:16px}
+.v .d{margin:0 0 10px;color:var(--muted-foreground,#666);font-size:13px}
+.v .pc{margin:8px 0 0;font-size:13px;color:var(--muted-foreground,#666)}
+.v .pc b{color:var(--foreground,#171717);font-weight:600}
+
+/* every frame: a fixed-size picture of the paragraph screen, own palette */
+.fr{position:relative;height:430px;overflow:hidden;border-radius:var(--radius,10px);border:1px solid rgba(0,0,0,.1);
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#1f1f1f;line-height:1.5}
+.bar{display:flex;align-items:center;gap:12px;height:44px;padding:0 16px;font-size:13px}
+.bar b{font:700 18px Literata,Georgia,serif}
+.bar .q{flex:1;max-width:300px;border:1px solid rgba(0,0,0,.18);border-radius:8px;padding:4px 10px;color:rgba(0,0,0,.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .lk{margin-left:auto;color:rgba(0,0,0,.6);white-space:nowrap}
+.bar .lk i{font-style:normal;background:#e5484d;color:#fff;border-radius:999px;font-size:10.5px;padding:0 6px;margin-left:3px}
+.serif{font-family:Literata,Georgia,serif}
+.vi{color:#0f766e}
+.k{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:rgba(0,0,0,.45)}
+.btn{display:inline-block;border-radius:7px;padding:4px 11px;font-size:12.5px;font-weight:600;background:#1f1f1f;color:#fff}
+.btn.o{background:none;color:#1f1f1f;border:1px solid rgba(0,0,0,.25)}
+
+/* A: paper, simplified. one pen colour, one margin, no boxes */
+.A{background:#f6f1e6;color:#1d2230}
+.A .bar{border-bottom:1.5px solid #1d2230;margin:0 18px;padding:0}
+.A .bar .q{background:#fbf8f0;border-color:#1d2230}
+.A .body{display:grid;grid-template-columns:1.65fr 1fr;gap:26px;padding:22px 22px 0 26px}
+.A .txt{font:400 20px/2.2 Literata,Georgia,serif;margin:0}
+.A .ring{border:2px solid #c0392b;border-radius:52% 48% 55% 45%/60% 52% 48% 58%;padding:3px 7px 4px;margin:0 -5px}
+.A .notes{font-family:'Patrick Hand','Comic Sans MS',cursive;color:#c0392b;padding-top:2px}
+.A .n{margin-bottom:16px}
+.A .n b{font-size:25px;line-height:1.1;font-weight:400;display:block;transform:rotate(-1.5deg);transform-origin:left}
+.A .n span{font-size:17.5px;line-height:1.25;display:block}
+.A .print{font:12.5px/1.5 -apple-system,'Segoe UI',Arial,sans-serif;color:#1d2230;border-left:2px solid #c0392b;padding-left:10px;margin-top:8px}
+.A .print .vi{color:#24509c}
+.A .foot{position:absolute;left:26px;bottom:16px;display:flex;gap:10px;align-items:center;font-size:12.5px;color:#6a6456}
+.A .btn.o{border-color:#1d2230;color:#1d2230}
+
+/* B: meaning sits right under the word; details in a strip at the bottom */
+.B{background:#fff}
+.B .bar{border-bottom:1px solid #eee}
+.B .txt{font:400 19px/2.75 Literata,Georgia,serif;margin:2px 24px 0}
+.B .gl{position:relative;background:#ffe58f;border-radius:4px;padding:2px 4px}
+.B .gl.ai{background:#d6e4ff}
+.B .gl.on{box-shadow:0 0 0 2px #1f1f1f}
+.B .gl i{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);white-space:nowrap;font:500 12.5px/1 -apple-system,'Segoe UI',Arial,sans-serif;color:#0f766e}
+.B .dock{position:absolute;left:0;right:0;bottom:0;border-top:1px solid #eee;background:#fafaf8;padding:12px 18px 14px;font-size:12.5px}
+.B .dock .h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}
+.B .dock .h b{font:600 17px Literata,Georgia,serif}
+.B .dock .h .btn{margin-left:auto}
+.B .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* C: nothing but the text; a card pops up next to the word */
+.C{background:#faf9f6}
+.C .txt{font:400 23px/1.95 Literata,Georgia,serif;margin:22px auto 0;max-width:25em;padding:0 30px}
+.C mark{background:linear-gradient(transparent 58%,#ffe58f 58%);color:inherit}
+.C .sel{position:relative;background:#ffe58f;border-radius:4px;padding:1px 3px}
+.C .pop{position:absolute;top:calc(100% + 12px);left:-14px;width:300px;background:#fff;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.16),0 0 0 1px rgba(0,0,0,.06);padding:14px 16px;font:13px/1.5 -apple-system,'Segoe UI',Arial,sans-serif;z-index:2}
+.C .pop::before{content:"";position:absolute;top:-6px;left:34px;width:12px;height:12px;background:#fff;transform:rotate(45deg);box-shadow:-1px -1px 0 rgba(0,0,0,.06)}
+.C .bl{display:block}
+.C .pop .h4{font:600 18px Literata,Georgia,serif}
+.C .pop .r{margin-top:8px}
+.C .pop .acts{display:flex;gap:8px;margin-top:12px}
+.C .pill{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:#1f1f1f;color:#fff;border-radius:999px;padding:7px 16px;font-size:12.5px;white-space:nowrap}
+.C .pill span{opacity:.55;margin:0 6px}
+
+/* D: click a word, the answer arrives as a chat; you can ask more */
+.D{background:#fff}
+.D .bar{border-bottom:1px solid #eee}
+.D .body{display:grid;grid-template-columns:1.2fr 1fr;height:calc(100% - 44px)}
+.D .txt{font:400 19px/1.95 Literata,Georgia,serif;margin:0;padding:18px 22px}
+.D mark{background:#ffe58f;color:inherit;border-radius:4px;padding:1px 3px}
+.D .chat{border-left:1px solid #eee;background:#f6f6f4;display:flex;flex-direction:column;gap:8px;padding:12px;font-size:12.5px;min-height:0}
+.D .me{align-self:flex-end;background:#1f1f1f;color:#fff;border-radius:14px 14px 4px 14px;padding:6px 12px}
+.D .ai{align-self:flex-start;background:#fff;border:1px solid #e6e6e3;border-radius:14px 14px 14px 4px;padding:9px 12px;max-width:94%}
+.D .ai b{font:600 15px Literata,Georgia,serif}
+.D .ask{margin-top:auto;display:flex;justify-content:space-between;border:1px solid #d9d9d6;border-radius:999px;padding:7px 14px;background:#fff;color:#999}
+</style>
+</head>
+<body>
+<p class="intro">Cùng một màn hình (đoạn văn, đã đánh dấu vài từ), 4 cách trình bày khác nhau. Đây là ảnh tĩnh để chọn hướng, chưa bấm được.</p>
+
+<div class="grid">
+
+<!-- ============ A ============ -->
+<section class="v">
+  <h3>A · Giấy, tinh gọn</h3>
+  <p class="d">Kiểu vẽ tay lúc trước, nhưng bỏ bớt: chỉ một màu bút, một lề ghi chú, không khung.</p>
+  <div class="fr A">
+    <div class="bar"><b>tto</b><span class="q">Online sales soared in the third quarter…</span><span class="lk">Collections · Review<i>12</i></span></div>
+    <div class="body">
+      <p class="txt">Online sales <span class="ring">soared</span> in the third quarter, <span class="ring">accounting for</span> almost half of total revenue. In contrast, in-store purchases declined steadily, despite a sharp increase in advertising spending.</p>
+      <div class="notes">
+        <div class="n"><b>soared = tăng vọt</b><span>mạnh hơn “rose”</span>
+          <div class="print">Past simple, because the third quarter is finished.<div class="vi">Thì quá khứ đơn, vì quý ba đã kết thúc.</div></div>
+        </div>
+        <div class="n"><b>accounting for = chiếm</b><span>hay dùng trong báo cáo</span></div>
+      </div>
+    </div>
+    <div class="foot"><span class="btn o">Mark whole text</span><span>Saved to Inbox</span></div>
+  </div>
+  <p class="pc"><b>Hợp nếu</b> bạn thích cảm giác viết lên giấy như ảnh bạn gửi. <b>Yếu:</b> chữ viết tay khó đọc hơn khi ghi chú dài.</p>
+</section>
+
+<!-- ============ B ============ -->
+<section class="v">
+  <h3>B · Nghĩa nằm ngay dưới chữ</h3>
+  <p class="d">Đánh dấu từ nào, nghĩa tiếng Việt hiện ngay dưới từ đó. Bấm vào từ để xem chi tiết ở thanh dưới.</p>
+  <div class="fr B">
+    <div class="bar"><b>tto</b><span class="q">Online sales soared in the third quarter…</span><span class="lk">Collections · Review<i>12</i></span></div>
+    <p class="txt">Online sales <span class="gl on">soared<i>tăng vọt</i></span> in the third quarter, <span class="gl">accounting for<i>chiếm</i></span> almost half of total revenue. In contrast, in-store purchases declined <span class="gl ai">steadily<i>đều đặn</i></span>, <span class="gl">despite<i>mặc dù</i></span> a sharp increase in advertising spending.</p>
+    <div class="dock">
+      <div class="h"><b>soared</b><span style="color:rgba(0,0,0,.5)">verb · past simple of “soar”</span><span class="btn">Save</span></div>
+      <div class="cols">
+        <div><div class="k">Meaning here</div>rose very fast to a high level<div class="vi">tăng rất nhanh lên mức cao</div></div>
+        <div><div class="k">Why this word</div>Stronger than “rose”: the increase was dramatic.<div class="vi">Mạnh hơn “rose”: mức tăng rất lớn.</div></div>
+        <div><div class="k">Grammar</div>Past simple: the quarter is finished.<div class="vi">Quá khứ đơn: quý ba đã kết thúc.</div></div>
+      </div>
+    </div>
+  </div>
+  <p class="pc"><b>Hợp nếu</b> bạn muốn đọc liền mạch, không phải liếc sang chỗ khác. <b>Yếu:</b> dòng thưa hơn, một màn hình chứa được ít chữ hơn.</p>
+</section>
+
+<!-- ============ C ============ -->
+<section class="v">
+  <h3>C · Chỉ có chữ, thẻ nổi cạnh từ</h3>
+  <p class="d">Màn hình trống hoàn toàn, chỉ còn đoạn văn. Bấm vào từ thì một thẻ nhỏ nổi lên ngay cạnh, bấm ra ngoài thì biến mất.</p>
+  <div class="fr C">
+    <div class="bar"><b>tto</b><span class="lk">Collections · Review<i>12</i></span></div>
+    <p class="txt">Online sales <mark>soared</mark> in the third quarter, <span class="sel">accounting for<span class="pop">
+        <span class="bl h4">accounting for</span><span class="bl" style="color:rgba(0,0,0,.5)">phrasal verb · “account for”</span>
+        <span class="bl r">forming a part of a total<span class="bl vi">chiếm (một phần trong tổng số)</span></span>
+        <span class="bl r"><span class="bl k">Why this word</span>Standard report phrase for shares and percentages.<span class="bl vi">Cụm từ chuẩn trong báo cáo khi nói về tỉ lệ.</span></span>
+        <span class="acts"><span class="btn">Save</span><span class="btn o">More</span></span>
+      </span></span> almost half of total revenue. In contrast, in-store purchases declined steadily, despite a sharp increase in advertising spending.</p>
+    <div class="pill">2 marked<span>·</span>Mark whole text<span>·</span>Translate</div>
+  </div>
+  <p class="pc"><b>Hợp nếu</b> bạn muốn đơn giản nhất, giống tra từ trên Kindle. <b>Yếu:</b> thẻ che mất vài dòng, và không nhìn được nhiều ghi chú cùng lúc.</p>
+</section>
+
+<!-- ============ D ============ -->
+<section class="v">
+  <h3>D · Hỏi đáp như chat</h3>
+  <p class="d">Bấm vào từ, lời giải thích hiện bên phải như tin nhắn. Chưa hiểu thì gõ hỏi tiếp, giống ChatGPT.</p>
+  <div class="fr D">
+    <div class="bar"><b>tto</b><span class="q">Online sales soared in the third quarter…</span><span class="lk">Collections · Review<i>12</i></span></div>
+    <div class="body">
+      <p class="txt">Online sales <mark>soared</mark> in the third quarter, <mark>accounting for</mark> almost half of total revenue. In contrast, in-store purchases declined steadily, despite a sharp increase in advertising spending.</p>
+      <div class="chat">
+        <div class="me">soared</div>
+        <div class="ai"><b>soared</b> = <span class="vi">tăng vọt</span><br>Rose very fast to a high level. Past simple of “soar”.<div style="margin-top:6px"><span class="btn">Save</span></div></div>
+        <div class="me">why not “increased”?</div>
+        <div class="ai">“Increased” is neutral. “Soared” tells the reader the rise was dramatic.<div class="vi">“increased” trung tính; “soared” nhấn mạnh mức tăng rất mạnh.</div></div>
+        <div class="ask"><span>Ask about this text…</span><span>↵</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="pc"><b>Hợp nếu</b> bạn hay muốn hỏi thêm “tại sao”. <b>Yếu:</b> thêm một tính năng mới (hỏi tiếp), tốn tiền AI hơn, và ghi chú cũ trôi lên trên.</p>
+</section>
+
+</div>
+<script>if (window.self === window.top) document.body.classList.add('solo');</script>
+</body>
+</html>

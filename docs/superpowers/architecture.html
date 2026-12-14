@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Study notebook: architecture and flows</title>
+<style>
+  body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);
+    font-family:var(--font-sans,system-ui,sans-serif);font-size:14px;line-height:1.5}
+  h2{font-size:15px;margin:28px 0 4px}
+  h2:first-child{margin-top:0}
+  p.sub{margin:0 0 10px;color:var(--muted-foreground,#737373);font-size:13px}
+  .dia{background:var(--card,#fafafa);border:1px solid var(--border,#e5e5e5);
+    border-radius:var(--radius,8px);padding:16px;overflow-x:auto}
+  .dia pre{margin:0}
+  .err{color:var(--destructive,#dc2626);white-space:pre-wrap;font-family:var(--font-mono,monospace);font-size:12px}
+  table{border-collapse:collapse;font-size:13px}
+  td,th{border:1px solid var(--border,#e5e5e5);padding:4px 10px;text-align:left}
+  th{background:var(--muted,#f5f5f5)}
+  code{font-family:var(--font-mono,ui-monospace,monospace);font-size:12px}
+  ul{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+
+<h2>1. Architecture</h2>
+<p class="sub">Slices 1 and 2. Secrets live only on the server: the OpenRouter key never reaches the browser.</p>
+<div class="dia"><pre class="mermaid">
+flowchart TB
+  subgraph B["Browser: phone or laptop"]
+    direction LR
+    UI["Pages<br/>Home · Word page · Practice"]
+    AU["Audio, runs on device<br/>US: tiny-voca, model in /public<br/>UK: browser speechSynthesis"]
+  end
+  subgraph V["Vercel: one Next.js app"]
+    direction LR
+    PX["proxy<br/>no session: go to /signin"]
+    SP["Server pages<br/>read DB, render HTML"]
+    API["Route handlers<br/>/api/lookup<br/>/api/items/:id · /star<br/>/api/review · /api/kept-words"]
+    LIB["Server modules<br/>text.ts · word.ts · items.ts<br/>reviews.ts · schedule.ts"]
+    AI["ai.ts<br/>MODELS map · callAI<br/>OPENROUTER_API_KEY"]
+  end
+  subgraph X["Outside services"]
+    direction LR
+    G["Google sign-in<br/>one allowed email"]
+    DB[("Neon Postgres<br/>collections · items<br/>reviews · settings")]
+    OR["OpenRouter"]
+    H["Claude Haiku 5.5"]
+  end
+  UI -->|"open a page"| PX --> SP
+  UI -->|"fetch JSON"| API
+  SP --> LIB
+  API --> LIB
+  LIB --> DB
+  LIB --> AI
+  AI -->|"json_schema · thinking off"| OR --> H
+  PX -.->|"OAuth"| G
+  UI --- AU
+</pre></div>
+
+<h2>2. Flow: look up a word</h2>
+<p class="sub">Type, Enter, read. A word seen before costs nothing.</p>
+<div class="dia"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  actor U as You
+  participant B as Browser
+  participant S as /api/lookup
+  participant D as Neon
+  participant O as OpenRouter · Haiku
+  U->>B: type "resilient", Enter
+  B->>S: POST input
+  S->>S: signed in? at most 3000 chars? classifyInput = word?
+  S->>D: findItemByKey("resilient")
+  alt looked up before
+    D-->>S: item
+    S-->>B: kept + id, no AI call
+  else new word
+    S->>O: callAI(word, WordAnswer schema)
+    alt not English
+      O-->>S: recognized false + did you mean
+      S-->>B: not recognized, nothing kept
+    else answer ok
+      O-->>S: WordAnswer JSON
+      S->>S: check schema, cut lists to limits
+      S->>D: insertWordItem into Inbox
+      S-->>B: kept + id
+    end
+  end
+  B->>U: word page /item/id
+  Note over B,O: AI error, cut off, declined, or no credit: message + retry, nothing kept
+</pre></div>
+
+<h2>3. Flow: star, then practice</h2>
+<p class="sub">The star makes a flashcard. Practice shows due cards and saves each grade at once.</p>
+<div class="dia"><pre class="mermaid">
+sequenceDiagram
+  actor U as You
+  participant B as Browser
+  participant S as Server
+  participant D as Neon
+  U->>B: press star on word page
+  B->>S: POST /api/items/id/star
+  S->>D: starred = true
+  S->>D: first star only: review row, due now
+  S-->>B: star turns yellow
+  U->>B: open practice (N)
+  B->>S: GET /practice
+  S->>D: dueCards: starred and due_at before now
+  S-->>B: card queue
+  loop each card
+    U->>B: Space shows answer
+    U->>B: 1 forgot · 2 hard · 3 easy
+    B->>S: POST /api/review itemId + grade
+    S->>S: nextReview: interval, ease, due_at
+    S->>D: save review
+    B->>S: refresh, due count drops
+    opt forgot
+      B->>B: card goes to end of this session
+    end
+  end
+  B->>U: all done. come back tomorrow.
+</pre></div>
+
+<h2>4. Data</h2>
+<table>
+  <tr><th>table</th><th>columns</th><th>rules</th></tr>
+  <tr><td>collections</td><td>id · name · is_inbox</td><td>exactly one Inbox, never deleted</td></tr>
+  <tr><td>items</td><td>id · collection_id · kind · text · key · content (jsonb, AI answer) · source_sentence · my_note · starred</td><td>kind: word, phrase, text, note · key = lowercase text, unique for word and phrase</td></tr>
+  <tr><td>reviews</td><td>item_id · due_at · interval_days · ease · reps · lapses</td><td>made on first star · kept when star taken off · deleted with its item</td></tr>
+  <tr><td>settings</td><td>level</td><td>one row, starts B1</td></tr>
+</table>
+
+<h2>5. Schedule rules</h2>
+<table>
+  <tr><th>grade</th><th>next interval</th><th>ease (starts 2.5)</th></tr>
+  <tr><td>forgot</td><td>1 day, and again later this session</td><td>−0.2, never below 1.3</td></tr>
+  <tr><td>hard</td><td>new: 1 day · else max(interval+1, interval×1.2)</td><td>−0.15, never below 1.3</td></tr>
+  <tr><td>easy</td><td>new: 3 days · else interval×ease (3, 8, 22 …)</td><td>+0.15</td></tr>
+</table>
+
+<h2>6. Later slices, not in this plan</h2>
+<ul>
+  <li>3: text page for one sentence: <code>analyze</code> + <code>better version</code> start by themselves, blue marks</li>
+  <li>4: your marks, Enter explains them, star on a card</li>
+  <li>5: <code>analyze</code>, <code>better version</code>, <code>translate</code> on demand for a long text</li>
+  <li>6: library: collections, notes, level, export</li>
+  <li>7: listen and type after the flashcards</li>
+</ul>
+
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const cv = document.createElement('canvas'); cv.width = cv.height = 1;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  const hex = (c, f) => {           // any CSS color (oklch too) to #rrggbb
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = f; cx.fillStyle = c || f; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data;
+    return '#' + [d[0], d[1], d[2]].map(n => n.toString(16).padStart(2, '0')).join('');
+  };
+  const cs = getComputedStyle(document.documentElement);
+  const v = (n, f) => hex(cs.getPropertyValue(n).trim(), f);
+  const bg = v('--card', '#fafafa'), fg = v('--foreground', '#171717'), line = v('--border', '#d4d4d4');
+  const muted = v('--muted', '#f0f0f0'), accent = v('--chart-1', '#2563eb'), dim = v('--muted-foreground', '#737373');
+  mermaid.initialize({
+    startOnLoad: false, theme: 'base', securityLevel: 'strict',
+    fontFamily: cs.getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace',
+    themeVariables: {
+      background: bg, primaryColor: muted, primaryTextColor: fg, primaryBorderColor: accent,
+      secondaryColor: bg, tertiaryColor: bg, lineColor: dim, textColor: fg,
+      clusterBkg: bg, clusterBorder: line, edgeLabelBackground: bg,
+      actorBkg: muted, actorBorder: accent, actorTextColor: fg, signalColor: fg, signalTextColor: fg,
+      labelBoxBkgColor: muted, labelBoxBorderColor: line, labelTextColor: fg, loopTextColor: fg,
+      noteBkgColor: muted, noteBorderColor: line, noteTextColor: fg, fontSize: '13px'
+    }
+  });
+  try { await mermaid.run({ querySelector: '.mermaid' }); }
+  catch (e) { const p = document.createElement('p'); p.className = 'err'; p.textContent = String(e); document.body.prepend(p); }
+</script>
+</body>
+</html>

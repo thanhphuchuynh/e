@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English study notebook: mockup (one loop: look up, star, practice)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Local palette. Own names, so the host theme stays untouched. On :root because popups render outside .mock. */
+:root{--k-bg:#0f1115;--k-panel:#151821;--k-line:#232836;--k-fg:#d5d9e0;--k-dim:#7b8394;--k-acc:#7ee787;--k-you:#e3b341;--k-ai:#79c0ff;--k-vi:#5fd4c0;--k-red:#ff7b72;--k-type:#d2a8ff;
+  --k-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background,#fff);color:var(--foreground,#171717);font:14px/1.5 var(--font-sans,system-ui,sans-serif)}
+
+.mock{background:var(--k-bg);color:var(--k-fg);border:1px solid var(--k-line);border-radius:var(--radius,10px);overflow:hidden;font-family:var(--k-mono);line-height:1.6;color-scheme:dark}
+.mock.full{height:100vh;border:0;border-radius:0}
+.mock.framed{height:640px}
+.fallback{padding:24px;color:var(--k-dim)}
+#root,.app{height:100%}
+.app,.view{display:flex;flex-direction:column;min-height:0}
+.view,.fill{flex:1;min-height:0}
+.strip{padding:5px 16px;border-bottom:1px solid var(--k-line)}
+.top{padding:8px 16px;border-bottom:1px solid var(--k-line);background:var(--k-panel)}
+.logo{background:none;border:0;color:var(--k-fg);font:700 1.1em var(--k-mono);cursor:pointer;padding:0 4px}
+.logo b{color:var(--k-acc)}
+.nav{background:none;border:0;color:var(--k-dim);font:inherit;cursor:pointer;padding:4px 8px;border-radius:4px;transition:color .15s,background .15s}
+.nav:hover,.nav.here{color:var(--k-fg);background:rgba(255,255,255,.06)}
+.cnt{color:var(--k-bg);background:var(--k-acc);border-radius:3px;padding:0 .4em;margin-left:.4em;font-size:.85em;font-weight:700}
+.vi{color:var(--k-vi)}
+.dim{color:var(--k-dim)}
+.acc{color:var(--k-acc)}
+.lbl{font-size:.85em;color:var(--k-dim);text-transform:lowercase;margin-bottom:.4em}
+.lbl::before{content:'// '}
+kbd{font:inherit;font-size:.82em;border:1px solid var(--k-line);border-bottom-width:2px;border-radius:4px;padding:0 .4em;color:var(--k-dim);background:var(--k-panel)}
+.ant-btn-primary kbd{background:none;border-color:rgba(0,0,0,.35);color:inherit}
+.cur{display:inline-block;width:.55em;height:1.05em;background:var(--k-acc);vertical-align:text-bottom;margin-left:.15em;animation:blink 1s steps(1) infinite}
+.ant-btn{transition:transform .08s,background .15s,border-color .15s,color .15s}
+.ant-btn:active{transform:scale(.96)}
+.ant-popover-inner{border:1px solid var(--k-line)}
+
+/* motion */
+@keyframes blink{50%{opacity:0}}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes slide{from{opacity:0;transform:translateX(64px)}}
+@keyframes sweep{from{background-size:0 100%}}
+@keyframes typing{to{width:28ch}}
+@keyframes popin{40%{transform:scale(1.3)}}
+@keyframes scan{from{left:-30%}to{left:100%}}
+@keyframes print{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}   /* text printed left to right, like a terminal */
+@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+@keyframes flash{from{background-color:color-mix(in srgb,var(--c) 55%,transparent)}}
+@keyframes spin{to{transform:translateX(-4ch)}}
+.rise{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.popin{animation:popin .32s}
+.sec .rise{animation-name:print;animation-duration:.5s;animation-timing-function:steps(30)}
+.hw,.cardq{animation:print .45s steps(14) both}
+.spin{display:inline-block;width:1ch;overflow:hidden;white-space:nowrap;vertical-align:bottom;margin-right:.6ch;color:var(--k-acc)}
+.spin::before{content:'|/-\\';display:inline-block;animation:spin .5s steps(4) infinite}
+
+/* home */
+.home{animation:enter .45s cubic-bezier(.2,.8,.2,1) both}
+.big{font:700 40px/1 var(--k-mono);letter-spacing:-.03em}
+.typed{overflow:hidden;white-space:nowrap;width:0;color:var(--k-dim);animation:typing .9s steps(28) .25s forwards}
+
+/* word */
+.page{flex:1;min-height:0;overflow:auto;display:flex;padding:2vh 40px}
+.wordgrid{margin:auto;width:100%;max-width:900px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 44px;align-items:center}
+.wh{padding-left:2.4em}
+.hw{font:700 34px/1.15 var(--k-mono);letter-spacing:-.03em;margin:0}
+.ann{color:var(--k-type);font-weight:400;font-size:.5em;letter-spacing:0;margin-left:.2em}
+.sense{display:grid;grid-template-columns:2.4em minmax(0,1fr);margin-top:1.7vh}
+.ln{color:#4a5263;text-align:right;padding-right:1em;user-select:none}
+.sense .en{font-weight:500}
+.sense .eg{font-style:italic;color:var(--k-dim)}
+.rel{border-left:1px solid var(--k-line);padding-left:44px}
+.grp{margin-bottom:2.2vh}
+.chip{display:inline-block;background:var(--k-panel);border:1px solid var(--k-line);border-radius:4px;padding:.1em .6em;margin:0 .4em .4em 0;transition:border-color .15s,color .15s,transform .15s}
+.chip:hover{border-color:var(--k-acc);color:var(--k-acc);transform:translateY(-1px)}
+
+/* paragraph: text only, card next to the word, status bar below */
+.reader{flex:1;min-height:0;display:flex;position:relative;overflow:hidden;animation:fade .45s both}
+.textcol{flex:1;min-height:0;overflow:auto;display:flex;padding:2.4vh 40px}
+.textcol .inner{margin:auto;width:100%;max-width:720px}
+.read{font:400 17px/2.15 var(--k-mono);margin:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.w{cursor:pointer;border-radius:3px;padding:.12em 0;transition:background .12s}
+.w:hover{background:rgba(255,255,255,.09)}
+.w.pre{background:color-mix(in srgb,var(--k-you) 32%,transparent)}
+mark.hl{--c:var(--k-you);--t:color-mix(in srgb,var(--c) 15%,transparent);color:inherit;cursor:pointer;border-radius:3px;padding:.12em .15em;
+  background:linear-gradient(var(--t),var(--t)) no-repeat 0 0/100% 100%;
+  text-decoration:underline wavy var(--c);text-decoration-thickness:1.5px;text-underline-offset:.34em;animation:sweep .6s cubic-bezier(.2,.8,.2,1) both}
+mark.hl.ai{--c:var(--k-ai)}
+mark.hl.wait{animation:flash .7s ease-out;background:none;color:var(--c);text-decoration:underline dashed var(--c);text-decoration-thickness:1.5px;text-underline-offset:.34em}
+mark.hl.on{--t:color-mix(in srgb,var(--c) 36%,transparent)}
+.trans{border-left:2px solid var(--k-vi);padding-left:14px;margin:3vh 0 0}
+.noteh{font-weight:700}
+.row{margin-top:.8em}
+.pts{margin:.4em 0 0;padding-left:1.4em}
+.pts li{margin-bottom:.5em}
+.pop{max-width:320px;min-width:240px}
+.popbody{max-height:30vh;overflow:auto;overscroll-behavior:contain;padding-right:4px}
+.pop>*{animation:rise .38s cubic-bezier(.2,.8,.2,1) both}
+.pop>*:nth-child(2){animation-delay:.04s}.pop>*:nth-child(3){animation-delay:.09s}.pop>*:nth-child(4){animation-delay:.14s}.pop>*:nth-child(5){animation-delay:.19s}.pop>*:nth-child(6){animation-delay:.24s}
+.status{position:relative;display:flex;align-items:center;gap:2px;padding:0 8px;height:30px;font-size:.92em;background:var(--k-panel);border-top:1px solid var(--k-line);white-space:nowrap;overflow:hidden}
+.status button{background:none;border:0;color:var(--k-fg);font:inherit;height:100%;padding:0 10px;cursor:pointer;transition:background .15s,color .15s}
+.status button:hover{background:rgba(255,255,255,.08);color:var(--k-acc)}
+.status button:focus-visible{outline:1px solid var(--k-acc);outline-offset:-2px}
+.status button.go{height:22px;margin:0 6px;padding:0 10px;border-radius:3px;background:var(--k-acc);color:var(--k-bg);font-weight:700}
+.status button.go:hover{background:#9af0a2;color:var(--k-bg)}
+.status .bump{display:inline-block;color:var(--k-you);animation:popin .3s}
+.status.busy::before{content:'';position:absolute;top:0;left:0;height:3px;width:30%;background:var(--k-acc);box-shadow:0 0 8px var(--k-acc);animation:scan 1s ease-in-out infinite}
+
+/* sentence: colored by role, structure on the left, better version on the right */
+.sgrid{margin:auto;width:100%;max-width:1000px}
+.sent{font:400 17px/1.8 var(--k-mono);margin:0 0 2vh}
+.r-subject{color:var(--k-ai)}.r-verb{color:var(--k-acc)}.r-time{color:var(--k-you)}.r-linker{color:var(--k-dim)}.r-clause{color:var(--k-type)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 44px}
+.cols>div+div{border-left:1px solid var(--k-line);padding-left:44px}
+.part{display:grid;grid-template-columns:6em minmax(0,1fr);gap:0 12px;padding:.16em 0}
+.diff{display:grid;grid-template-columns:1.3em minmax(0,1fr);padding:.4em .7em;border-radius:4px;margin-bottom:.4em}
+.diff.del{background:color-mix(in srgb,var(--k-red) 13%,transparent);color:#eeb5b0}
+.diff.add{--t:color-mix(in srgb,var(--k-acc) 15%,transparent);background:linear-gradient(var(--t),var(--t)) no-repeat 0 0/100% 100%;animation:sweep .6s .35s cubic-bezier(.2,.8,.2,1) both}
+.why{display:grid;grid-template-columns:1.6em minmax(0,1fr);margin-top:.45em}
+.tag{color:var(--k-type);font-size:.9em}
+
+
+/* one page for every input: text on top, sections under it, one bar of actions at the bottom */
+.tgrid{margin:auto;width:100%;max-height:100%;min-height:0;display:flex;flex-direction:column}
+.tgrid>*{flex:none}
+.tgrid>.sec{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--k-line) transparent}
+.chiprow{margin-top:1.6vh}
+.mchip{display:inline-block;margin:0 .5em .4em 0;padding:.05em .55em;border:1px solid var(--k-line);border-radius:4px;background:none;font:inherit;color:var(--c,var(--k-you));cursor:pointer;transition:border-color .15s,transform .15s;animation:popin .32s}
+.mchip:hover{border-color:var(--c,var(--k-you));transform:translateY(-1px)}
+.mchip.wait{border-style:dashed}
+.sec{margin-top:1.8vh}
+.status select{background:none;border:0;color:var(--k-fg);font:inherit;height:100%;padding:0 4px;cursor:pointer}
+.status select:focus-visible{outline:1px solid var(--k-acc)}
+.status .star.on,.star.on{color:var(--k-you)}
+.status button.done{color:var(--k-dim);cursor:default;animation:popin .32s}
+.status button.done:hover{background:none;color:var(--k-dim)}
+.navfoot{margin-top:16px;padding:12px 12px 0;border-top:1px solid var(--k-line)}
+.navfoot select{background:var(--k-bg);border:1px solid var(--k-line);border-radius:4px;color:var(--k-fg);font:inherit;padding:2px 4px}
+.item .st{flex:0 0 1.4em;background:none;border:0;font:inherit;color:var(--k-dim);cursor:pointer;padding:0}
+.item .st.on{color:var(--k-you)}
+
+/* collections */
+.lib{flex:1;min-height:0;display:grid;grid-template-columns:230px minmax(0,1fr);animation:fade .45s both}
+.lib nav{min-height:0;overflow:auto;border-right:1px solid var(--k-line);background:var(--k-panel);padding:12px 8px}
+.lib main{min-height:0;overflow:auto;padding:2.4vh 32px}
+.item{display:flex;gap:16px;align-items:baseline;padding:.8em 10px;border-bottom:1px solid var(--k-line);transition:background .15s,box-shadow .15s;cursor:pointer}
+.item:hover{background:var(--k-panel);box-shadow:inset 2px 0 var(--k-acc)}
+.item .kind{flex:0 0 56px;font-size:.9em}
+.k-word{color:var(--k-acc)}.k-phrase{color:var(--k-ai)}.k-text{color:var(--k-you)}.k-note{color:var(--k-type)}
+.item .t{font-weight:700}
+
+/* dictation: listen, type, see the difference */
+.dict{margin:auto;width:100%;max-width:720px}
+.tok{display:inline-block;margin:0 .6em .3em 0}
+.tok.extra{color:var(--k-red);text-decoration:line-through}
+.tok.miss{color:var(--k-acc);border-bottom:1px dashed var(--k-acc);cursor:pointer}
+
+/* review */
+.cardq{font:700 34px/1.15 var(--k-mono);letter-spacing:-.03em;margin:0}
+.cardwrap{animation:slide .42s cubic-bezier(.2,.8,.2,1) both}
+
+@media (max-width:760px){
+  .mock.full,.mock.framed{height:auto}
+  .mock.full{min-height:100vh}
+  .page,.textcol{padding:20px}
+  .tgrid{max-height:none;display:block}
+  .tgrid>.sec{overflow:visible}
+  .wordgrid,.lib,.cols{grid-template-columns:minmax(0,1fr)}
+  .cols>div+div{border-left:0;padding-left:0;margin-top:20px}
+  .rel{border-left:0;padding-left:0;margin-top:24px}
+  .lib nav{border-right:0;border-bottom:1px solid var(--k-line)}
+  .lib main{padding:20px}
+  .status{height:auto;min-height:30px;flex-wrap:wrap}
+  .status button{height:30px}
+  .status .dim{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+  .typed{width:auto}
+}
+</style>
+</head>
+<body>
+<div class="mock"><div id="root"><div class="fallback">Loading Ant Design… If this stays, open the file in a normal browser with internet access.</div></div></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/dayjs@1/dayjs.min.js"></script>
+<script src="https://unpkg.com/antd@5/dist/antd.min.js"></script>
+<script src="https://unpkg.com/htm@3/dist/htm.umd.js"></script>
+<script>
+(function () {
+  // Own window: fill it. Inside a chat frame: fixed height, since the frame grows with content.
+  var framed = window.self !== window.top;
+  document.querySelector('.mock').classList.add(framed ? 'framed' : 'full');
+  if (!window.React || !window.antd || !window.htm) return;
+  var useState = React.useState, useEffect = React.useEffect, useRef = React.useRef;
+  var html = htm.bind(React.createElement);
+  var A = antd, Button = A.Button, Input = A.Input, Space = A.Space, Flex = A.Flex,
+      Tooltip = A.Tooltip, Menu = A.Menu, Progress = A.Progress, Popover = A.Popover,
+      Empty = A.Empty, Segmented = A.Segmented, ConfigProvider = A.ConfigProvider;
+  var MONO = "'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace";
+
+  function say(word, lang, rate) {
+    try { var u = new SpeechSynthesisUtterance(word); u.lang = lang; if (rate) u.rate = rate; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {}
+  }
+  function isTyping(e) { return /INPUT|TEXTAREA|SELECT/.test(e.target.tagName); }
+  function delay(i) { return { animationDelay: (i * 70) + 'ms' }; }
+  var COLLS = ['Inbox', 'IELTS Writing', 'TOEIC Part 5', 'Reading passages', 'Grammar rules'];
+  function Bi(p) { return html`<div><div>${p.en}</div><div className="vi">${p.vi}</div></div>`; }
+  function Play(p) { return html`<${Button} size="small" aria-label=${'Play ' + p.lang + ' pronunciation'} onClick=${function () { say(p.word, p.lang); }}>▶<//>`; }
+  // One step that takes time: no -> loading -> yes. Stands in for one AI call.
+  function useStage(ms) {
+    var s = useState('no');
+    return { state: s[0], run: function () { if (s[0] !== 'no') return; s[1]('loading'); setTimeout(function () { s[1]('yes'); }, ms); } };
+  }
+
+  // The one input: a prompt. "/" focuses it from anywhere.
+  function Cmd(p) {
+    return html`<${Input} className="cmd" size=${p.size} autoFocus=${!!p.autoFocus && !framed} prefix=${html`<span className="acc">❯</span>`}
+      suffix=${html`<kbd>${p.hint || '/'}</kbd>`} placeholder="type a word or paste text" defaultValue=${p.value || ''}
+      onPressEnter=${function (e) { p.route(e.target.value); }} style=${p.style} />`;
+  }
+
+  // ---------------- top bar: two links only ----------------
+  function Header(p) {
+    return html`<${Flex} className="top" align="center" gap=${12} wrap="wrap">
+      <button className="logo" onClick=${function () { p.go('home'); }}><b>~/</b>tto</button>
+      ${p.search !== false && html`<${Cmd} route=${p.route} value=${p.value} style=${{ flex: 1, minWidth: 180, maxWidth: 480 }} />`}
+      <${Flex} gap=${2} style=${{ marginLeft: 'auto' }}>
+        <button className=${'nav' + (p.screen === 'library' ? ' here' : '')} onClick=${function () { p.go('library'); }}>library</button>
+        <button className=${'nav' + (p.screen === 'practice' ? ' here' : '')} onClick=${function () { p.go('practice'); }}>practice<span className="cnt">3</span></button>
+      <//>
+    <//>`;
+  }
+
+  // The same bar under every page. Left: what this page can do. Right: where it is kept, and the star.
+  // One rule for saving: every lookup is kept in Inbox by itself; the star puts it into practice.
+  function Foot(p) {
+    var cs = useState('Inbox'), coll = cs[0], setColl = cs[1];
+    var ss = useState(false), star = ss[0], setStar = ss[1];
+    return html`<div className=${'status' + (p.busy ? ' busy' : '')}>
+      ${p.children}
+      <span className="dim" style=${{ marginLeft: 'auto', paddingLeft: 10 }}><span className="acc">●</span> kept in</span>
+      <select aria-label="Collection" value=${coll} onChange=${function (e) { setColl(e.target.value); }}>${COLLS.map(function (c) { return html`<option key=${c}>${c}</option>`; })}</select>
+      <button key=${star ? 'on' : 'off'} className=${'star' + (star ? ' on popin' : '')} title=${p.starHelp} onClick=${function () { setStar(!star); }}>${star ? '★ in practice' : '☆ practice'}</button>
+    </div>`;
+  }
+
+  // ---------------- home ----------------
+  function Home(p) {
+    return html`<div className="view">
+      <${Header} ...${p} search=${false} />
+      <${Flex} className="fill home" vertical align="center" justify="center" gap=${16} style=${{ padding: '0 24px 12vh' }}>
+        <div className="big">tto<span className="cur" /></div>
+        <div className="typed">// type a word or paste text</div>
+        <${Cmd} size="large" autoFocus hint="↵" route=${p.route} style=${{ width: '100%', maxWidth: 560 }} />
+        <div className="dim rise" style=${{ animationDelay: '1.1s', fontSize: '.9em' }}><kbd>↵</kbd> look up   <kbd>/</kbd> focus input</div>
+      <//>
+    </div>`;
+  }
+
+  // ---------------- page, when the input is a word ----------------
+  var SENSES = [
+    { en: 'able to recover quickly after something difficult or unpleasant', vi: 'có khả năng phục hồi nhanh sau khó khăn; kiên cường', eg: 'Small businesses proved remarkably resilient during the crisis.' },
+    { en: '(of a material) returning to its original shape after being bent or pressed', vi: '(vật liệu) đàn hồi, trở lại hình dạng ban đầu sau khi bị uốn hoặc nén', eg: 'The soles are made of a tough, resilient rubber.' }
+  ];
+  var REL = [
+    ['Synonyms', [['tough', 'more informal; stresses strength'], ['adaptable', 'stresses changing to fit, not recovering'], ['robust', 'for systems and economies; unlikely to fail'], ['hardy', 'for people and plants in harsh conditions']]],
+    ['Antonyms', [['fragile'], ['vulnerable'], ['brittle']]],
+    ['Collocations', [['remarkably resilient'], ['a resilient economy'], ['remain resilient'], ['prove resilient']]],
+    ['Word family', [['resilience (n)'], ['resiliently (adv)']]]
+  ];
+  function Word(p) {
+    return html`<div className="view">
+      <${Header} ...${p} value="resilient" />
+      <div className="page"><div className="wordgrid">
+        <div>
+          <div className="wh rise">
+            <h1 className="hw">resilient<span className="ann">: adjective</span><span className="dim" style=${{ font: "400 13px var(--k-mono)", letterSpacing: 0 }}> · C1 · neutral</span></h1>
+            <${Flex} align="center" gap=${16} wrap="wrap" style=${{ marginTop: '1.4vh' }}>
+              <span title="stress on the second syllable">re·<b className="acc">SIL</b>·i·ent</span>
+              <${Space} size=${6}><span className="dim">UK /rɪˈzɪliənt/</span><${Play} word="resilient" lang="en-GB" /><//>
+              <${Space} size=${6}><span className="dim">US /rɪˈzɪliənt/</span><${Play} word="resilient" lang="en-US" /><//>
+            <//>
+            <div style=${{ marginTop: '1vh' }}><span className="dim">// origin </span>Latin <i>resilire</i>, “to jump back” <span className="vi">· gốc Latinh: “bật ngược trở lại”</span></div>
+          </div>
+          ${SENSES.map(function (s, i) {
+            return html`<div className="sense rise" key=${i} style=${delay(i + 2)}>
+              <span className="ln">${i + 1}</span>
+              <div><div className="en">${s.en}</div><div className="vi">${s.vi}</div><div className="eg">› ${s.eg}</div></div>
+            </div>`;
+          })}
+          <div className="sense rise" style=${delay(4)}>
+            <span className="ln" />
+            <div><div className="lbl">usage</div>
+              <div>resilient <b>to</b> / <b>against</b> + noun: “resilient to shocks”. For people, economies, systems.</div>
+              <div className="vi">“resilient to/against” + danh từ. Dùng cho người, nền kinh tế, hệ thống.</div></div>
+          </div>
+        </div>
+        <div className="rel">
+          ${REL.map(function (g, k) {
+            return html`<div className="grp rise" key=${g[0]} style=${delay(k + 3)}>
+              <div className="lbl">${g[0]}</div>
+              ${g[1].map(function (c) {
+                var chip = html`<span className="chip" key=${c[0]} style=${c[1] ? { cursor: 'help' } : null}>${c[0]}</span>`;
+                return c[1] ? html`<${Tooltip} key=${c[0]} title=${c[1]}>${chip}<//>` : chip;
+              })}
+            </div>`;
+          })}
+          <${Input.TextArea} className="rise" autoSize=${{ minRows: 2, maxRows: 3 }} placeholder="add your own note" style=${delay(7)} />
+        </div>
+      </div></div>
+      <${Foot} starHelp="star: this word becomes a flashcard"><span className="dim" style=${{ padding: '0 10px' }}>word</span><//>
+    </div>`;
+  }
+
+  // ---------------- page, when the input is a sentence or a longer text ----------------
+  var TEXT = 'Online sales soared in the third quarter, accounting for almost half of total revenue. In contrast, in-store purchases declined steadily, despite a sharp increase in advertising spending.';
+  var WORDS = TEXT.split(' ');
+  var DATA = {
+    'soared': { typ: 'verb · past simple of “soar”', vi: 'tăng vọt',
+      rows: [['Meaning here', 'rose very fast to a high level', 'tăng rất nhanh lên mức cao; tăng vọt'],
+             ['Why this word', 'Stronger than “rose”. It tells the reader the increase was dramatic.', 'Mạnh hơn “rose”: cho người đọc thấy mức tăng rất lớn.'],
+             ['Grammar', 'Past simple, because the third quarter is a finished period.', 'Thì quá khứ đơn, vì quý ba là khoảng thời gian đã kết thúc.']] },
+    'accounting for': { typ: 'phrasal verb · “account for”', vi: 'chiếm (phần, tỉ lệ)',
+      rows: [['Meaning here', 'forming a part of a total', 'chiếm (một phần trong tổng số)'],
+             ['Why this word', 'Standard report phrase for shares and percentages. More formal than “making up”.', 'Cụm từ chuẩn trong báo cáo khi nói về tỉ lệ, phần trăm. Trang trọng hơn “making up”.'],
+             ['Grammar', 'Participle clause: adds a result without starting a new sentence. Same meaning as “and accounted for”.', 'Mệnh đề phân từ: bổ sung kết quả mà không cần mở câu mới. Nghĩa tương đương “and accounted for”.']] },
+    'despite': { typ: 'preposition', vi: 'mặc dù, bất chấp',
+      rows: [['Meaning here', 'without being stopped or changed by something', 'mặc dù, bất chấp'],
+             ['Why this word', 'Shows a surprising contrast: advertising spending went up, but purchases still fell.', 'Thể hiện sự tương phản bất ngờ: chi phí quảng cáo tăng nhưng lượng mua vẫn giảm.'],
+             ['Grammar', 'despite + noun phrase, not a full clause. With a clause, use “although”.', '“despite” + cụm danh từ, không theo sau bằng mệnh đề. Nếu dùng mệnh đề thì dùng “although”.']] },
+    'steadily': { typ: 'adverb', vi: 'đều đặn',
+      rows: [['Meaning here', 'at an even rate, with no sudden changes', 'đều đặn, không đột biến'],
+             ['Why this word', 'Not “slowly”: “slowly” only describes speed. “Steadily” says the fall never stopped or jumped.', '“slowly” chỉ nói về tốc độ; “steadily” cho thấy mức giảm đều, không ngắt quãng.'],
+             ['Grammar', 'Adverb after the verb: “declined steadily”.', 'Trạng từ đứng sau động từ: “declined steadily”.']] },
+    'in contrast': { typ: 'linking phrase', vi: 'ngược lại, trái lại',
+      rows: [['Meaning here', 'shows that two things are very different', 'ngược lại, trái lại'],
+             ['Why this word', 'Tells the reader the next trend goes the opposite way.', 'Báo cho người đọc biết xu hướng tiếp theo đi ngược lại.'],
+             ['Grammar', 'Starts the sentence and takes a comma: “In contrast, …”.', 'Đứng đầu câu và có dấu phẩy theo sau: “In contrast, …”.']] },
+    'a sharp increase in': { typ: 'collocation', vi: 'sự tăng mạnh về',
+      rows: [['Meaning here', 'a sudden, large rise in something', 'sự tăng mạnh, đột ngột về một thứ gì đó'],
+             ['Why this word', '“Sharp” is the usual adjective for a sudden change in data. More exact than “big”.', '“sharp” là tính từ thường dùng cho thay đổi đột ngột trong số liệu. Chính xác hơn “big”.'],
+             ['Grammar', 'increase in + noun: the thing that rises.', '“increase in” + danh từ: thứ tăng lên.']] }
+  };
+  var GRAMMAR = [
+    { s: 'Online sales soared in the third quarter, accounting for almost half of total revenue.',
+      vi: 'Doanh số trực tuyến tăng vọt trong quý ba, chiếm gần một nửa tổng doanh thu.',
+      pts: [['Past simple (“soared”): the third quarter is a finished period.', 'Thì quá khứ đơn: quý ba là khoảng thời gian đã kết thúc.'],
+            ['Participle clause (“accounting for…”): adds a result without a new sentence.', 'Mệnh đề phân từ: bổ sung kết quả mà không cần mở câu mới.']] },
+    { s: 'In contrast, in-store purchases declined steadily, despite a sharp increase in advertising spending.',
+      vi: 'Ngược lại, lượng mua hàng tại cửa hàng giảm đều, mặc dù chi phí quảng cáo tăng mạnh.',
+      pts: [['“In contrast,” + comma: the next trend goes the opposite way.', '“In contrast,” + dấu phẩy: xu hướng tiếp theo đi ngược lại.'],
+            ['despite + noun phrase, not a full clause.', '“despite” + cụm danh từ, không theo sau bằng mệnh đề.']] }
+  ];
+  var S_PARTS = [
+    ['subject', 'subject', 'Online sales', 'doanh số trực tuyến'],
+    ['verb', 'verb', 'went up a lot', 'tăng rất nhiều'],
+    ['time', 'time', 'in the third quarter', 'trong quý ba'],
+    ['linker', 'linker', 'and', 'và'],
+    ['clause', 'clause 2', 'they were almost half of all the money', 'chúng chiếm gần một nửa tổng số tiền']
+  ];
+  var S_GRAMMAR = [
+    ['Compound sentence: two main clauses joined by “and”.', 'Câu ghép: hai mệnh đề chính nối bằng “and”.'],
+    ['Past simple (“went”, “were”): the third quarter is a finished period.', 'Quá khứ đơn: quý ba là khoảng thời gian đã kết thúc.']
+  ];
+  var S_OLD = S_PARTS.map(function (x) { return x[2]; }).join(' ') + '.';
+  var S_NEW = 'Online sales soared in the third quarter, accounting for almost half of total revenue.';
+  var S_WHY = [
+    ['vocabulary', '“soared” replaces “went up a lot”: one exact verb, not a verb plus a vague amount.', '“soared” thay cho “went up a lot”: một động từ chính xác, không cần thêm từ chỉ mức độ mơ hồ.'],
+    ['grammar', '“accounting for…” replaces “and they were…”: a participle clause shows a wider range of structures.', '“accounting for…” thay cho “and they were…”: mệnh đề phân từ cho thấy cấu trúc đa dạng hơn.'],
+    ['vocabulary', '“total revenue” replaces “all the money”: the exact business term, in a formal register.', '“total revenue” thay cho “all the money”: đúng thuật ngữ kinh doanh, văn phong trang trọng.']
+  ];
+  function words(t) { return t.toLowerCase().replace(/[^a-z0-9'\s-]/g, '').split(/\s+/).filter(Boolean); }   // case and punctuation do not count
+  // Word-by-word difference (longest common subsequence). op: ok | miss (in the answer, not typed) | extra (typed, not in the answer).
+  function diffWords(typed, answer) {
+    var a = words(typed), b = words(answer), n = a.length, m = b.length, L = [], i, j, out = [];
+    for (i = 0; i <= n; i++) L.push(new Array(m + 1).fill(0));
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    i = j = 0;
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { out.push({ w: b[j], op: 'ok' }); i++; j++; }
+      else if (L[i + 1][j] >= L[i][j + 1]) out.push({ w: a[i++], op: 'extra' });
+      else out.push({ w: b[j++], op: 'miss' });
+    }
+    while (i < n) out.push({ w: a[i++], op: 'extra' });
+    while (j < m) out.push({ w: b[j++], op: 'miss' });
+    return out;
+  }
+
+  var PARA = {
+    words: WORDS, data: DATA, start: [[2, 2], [7, 8]], ai: [[14, 15], [19, 19], [20, 20], [21, 24]], sentences: GRAMMAR,
+    vi: 'Doanh số trực tuyến tăng vọt trong quý ba, chiếm gần một nửa tổng doanh thu. Ngược lại, lượng mua hàng tại cửa hàng giảm đều, mặc dù chi phí quảng cáo tăng mạnh.',
+    better: { label: 'already about band 7.5 · another way to say it', old: TEXT,
+      fresh: 'Online sales surged in the third quarter, making up nearly half of total revenue. By contrast, in-store purchases fell steadily despite a marked rise in advertising expenditure.',
+      why: [['vocabulary', '“a marked rise in … expenditure” is a second formal way to say “a sharp increase in … spending”.', '“a marked rise in … expenditure” là một cách nói trang trọng khác của “a sharp increase in … spending”.'],
+            ['coherence', '“By contrast” and “In contrast” mean the same. Vary them in a long essay.', '“By contrast” và “In contrast” cùng nghĩa. Nên thay đổi trong bài dài.']] }
+  };
+  var SENT = {
+    words: S_OLD.split(' '), auto: true, start: [], ai: [[2, 5]], parts: S_PARTS, points: S_GRAMMAR,
+    roles: [[0, 1, 'subject'], [2, 5, 'verb'], [6, 9, 'time'], [10, 10, 'linker'], [11, 18, 'clause']],
+    data: { 'went up a lot': { typ: 'verb phrase · informal', vi: 'tăng rất nhiều',
+      rows: [['Meaning here', 'increased by a large amount', 'tăng với mức lớn'],
+             ['Why this word', 'Correct but plain. “A lot” does not say how much. See the better version.', 'Đúng nhưng đơn giản. “A lot” không cho biết mức độ. Xem bản viết hay hơn.'],
+             ['Grammar', 'Past simple of the phrasal verb “go up”.', 'Quá khứ đơn của cụm động từ “go up”.']] } },
+    vi: 'Doanh số trực tuyến tăng rất nhiều trong quý ba và chúng chiếm gần một nửa tổng số tiền.',
+    better: { label: 'about band 5 → 7', old: S_OLD, fresh: S_NEW, why: S_WHY }
+  };
+  var SAMPLE = [['Meaning here', 'In the real app, the AI explains this part here.', 'Trong ứng dụng thật, AI sẽ giải thích phần này ở đây.']];
+  var uid = 0;
+  function mk(a, b, ready, ai) { return { id: ++uid, a: a, b: b, ready: ready, ai: !!ai, saved: false }; }
+
+  function TextPage(p) {
+    var S = p.sample, WORDS = S.words;
+    function phrase(g) { return WORDS.slice(g.a, g.b + 1).join(' ').replace(/^[^A-Za-z]+|[^A-Za-z]+$/g, ''); }
+    function info(g) { return S.data[phrase(g).toLowerCase()]; }
+    var gs = useState(function () { return S.start.map(function (m) { return mk(m[0], m[1], true); }); }), groups = gs[0], setGroups = gs[1];
+    var os = useState(function () { return groups.length ? String(groups[groups.length - 1].id) : null; }), open = os[0], setOpen = os[1];   // which card is open, or null
+    var ms = useState(false), showMore = ms[0], setMore = ms[1];
+    var ss = useState(null), sel = ss[0], setSel = ss[1];
+    var ts = useState(false), trans = ts[0], setTrans = ts[1];
+    var an = useStage(1200), bv = useStage(1500);   // "analyze" and "better version": one AI call each
+    var drag = useRef(null), openedAt = useRef(0);
+
+    // The only difference between one sentence and a longer text: for one sentence these two run by themselves.
+    useEffect(function () { if (S.auto) { an.run(); bv.run(); } }, []);
+    useEffect(function () {   // the analysis also marks what is worth noticing, in blue
+      if (an.state !== 'yes') return;
+      setGroups(function (l) {
+        var extra = S.ai.filter(function (m) { return !l.some(function (g) { return !(g.b < m[0] || g.a > m[1]); }); }).map(function (m) { return mk(m[0], m[1], true, true); });
+        return l.concat(extra).sort(function (x, y) { return x.a - y.a; });
+      });
+    }, [an.state]);
+
+    function groupAt(list, i) { return list.findIndex(function (g) { return i >= g.a && i <= g.b; }); }
+    function patch(id, change) { setGroups(function (l) { return l.map(function (g) { return g.id === id ? Object.assign({}, g, change(g)) : g; }); }); }
+    function remove(id) { setGroups(function (l) { return l.filter(function (g) { return g.id !== id; }); }); }
+    function toggleSave(id) { patch(id, function (g) { return { saved: !g.saved }; }); }
+    function add(a, b) {
+      var g = mk(a, b, false); g.pending = true; g.at = Date.now();   // no AI call yet: the mark waits for Enter
+      setGroups(function (l) { return l.filter(function (x) { return x.b < a || x.a > b; }).concat([g]).sort(function (x, y) { return x.a - y.a; }); });
+      setOpen(null); setMore(false);
+    }
+    // Enter, or the "explain" button: one AI call explains every waiting mark.
+    function explain() {
+      var ids = groups.filter(function (g) { return g.pending; }).map(function (g) { return g.id; });
+      if (!ids.length) return;
+      function set(change) { setGroups(function (l) { return l.map(function (g) { return ids.indexOf(g.id) > -1 ? Object.assign({}, g, change) : g; }); }); }
+      set({ pending: false });
+      setOpen(String(ids[0])); setMore(false); openedAt.current = Date.now();
+      setTimeout(function () { set({ ready: true }); }, 1000);   // stands in for the AI wait
+    }
+    useEffect(function () {
+      function key(e) {
+        if (e.key !== 'Enter' || isTyping(e) || !groups.some(function (g) { return g.pending; })) return;
+        e.preventDefault(); explain();   // preventDefault: a focused button must not fire as well
+      }
+      window.addEventListener('keydown', key);
+      return function () { window.removeEventListener('keydown', key); };
+    });
+    function wordAt(el) { el = el && el.closest ? el.closest('[data-i]') : null; return el ? +el.dataset.i : null; }
+    // Mouse: press and drag. Touch: tap marks one word; press and hold, then drag, marks several; a plain swipe scrolls.
+    var HOLD_MS = 350, SWIPE_PX = 10;
+    var press = useRef(null), pRef = useRef(null);
+    function begin(i) { drag.current = { a: i, b: i }; setSel({ a: i, b: i }); }
+    function reset() { if (press.current) clearTimeout(press.current.timer); press.current = null; drag.current = null; setSel(null); }
+    function down(e) {
+      var i = wordAt(e.target); if (i === null) return;
+      if (e.pointerType !== 'touch') return begin(i);
+      press.current = { i: i, x: e.clientX, y: e.clientY, held: false, timer: setTimeout(function () {
+        if (!press.current) return;
+        press.current.held = true; begin(i);
+        if (navigator.vibrate) navigator.vibrate(10);
+      }, HOLD_MS) };
+    }
+    function move(e) {
+      var pr = press.current;
+      if (pr && !pr.held) {   // finger moved before the hold time: it is a swipe, let the page scroll
+        if (Math.abs(e.clientX - pr.x) + Math.abs(e.clientY - pr.y) > SWIPE_PX) reset();
+        return;
+      }
+      if (!drag.current) return;
+      var i = wordAt(document.elementFromPoint(e.clientX, e.clientY));
+      if (i === null || i === drag.current.b) return;
+      drag.current.b = i; setSel({ a: drag.current.a, b: i });
+    }
+    useEffect(function () {
+      function up() {
+        var pr = press.current;
+        if (pr) clearTimeout(pr.timer);
+        press.current = null;
+        if (pr && !pr.held) return add(pr.i, pr.i);   // tap
+        if (!drag.current) return;
+        var a = Math.min(drag.current.a, drag.current.b), b = Math.max(drag.current.a, drag.current.b);
+        drag.current = null; setSel(null); add(a, b);
+      }
+      // Native listener, because it must be able to cancel the browser's scroll.
+      function touchMove(e) { if (press.current && press.current.held) e.preventDefault(); }   // selecting: keep the page still
+      function menu(e) { if (press.current || drag.current) e.preventDefault(); }
+      var el = pRef.current;
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', reset);
+      el.addEventListener('touchmove', touchMove, { passive: false });
+      el.addEventListener('contextmenu', menu);
+      return function () {
+        window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', reset);
+        el.removeEventListener('touchmove', touchMove); el.removeEventListener('contextmenu', menu);
+      };
+    }, []);
+
+    function rowsOf(g) { var d = info(g); return d ? d.rows : SAMPLE; }
+    function rowView(r) { return html`<div className="row" key=${r[0]}><div className="lbl">${r[0]}</div><${Bi} en=${r[1]} vi=${r[2]} /></div>`; }
+    function tone(g) { return { color: g.ai ? 'var(--k-ai)' : 'var(--k-you)' }; }
+
+    // The floating card: meaning and "why this word" first, grammar behind "more". Its star makes a flashcard.
+    function pop(g) {
+      var d = info(g), rows = rowsOf(g);
+      if (!g.ready) return html`<span className="dim"><span className="spin" />analyzing<span className="cur" /></span>`;
+      return html`<div className="pop">
+        <div className="noteh" style=${tone(g)}>${phrase(g)}</div>
+        <div className="dim">${d ? d.typ : 'sample'}</div>
+        <div className="popbody">
+          <div className="row"><${Bi} en=${rows[0][1]} vi=${rows[0][2]} /></div>
+          ${rows.slice(1, showMore ? rows.length : 2).map(rowView)}
+        </div>
+        <${Flex} gap=${8} align="center" style=${{ marginTop: 12 }}>
+          <${Button} size="small" className=${'star' + (g.saved ? ' on popin' : '')} type=${g.saved ? 'default' : 'primary'} onClick=${function (e) { e.stopPropagation(); toggleSave(g.id); }}>${g.saved ? '★ in practice' : '☆ practice'}<//>
+          ${rows.length > 2 && !showMore && html`<${Button} size="small" onClick=${function () { setMore(true); }}>more<//>`}
+          <${Button} size="small" type="text" danger style=${{ marginLeft: 'auto' }} onClick=${function () { setOpen(null); remove(g.id); }}>remove<//>
+        <//>
+      </div>`;
+    }
+    function role(i) {
+      if (an.state !== 'yes' || !S.roles) return '';
+      var r = S.roles.find(function (x) { return i >= x[0] && i <= x[1]; });
+      return r ? ' r-' + r[2] : '';
+    }
+
+    var nodes = [], i = 0;
+    while (i < WORDS.length) {
+      var gi = groupAt(groups, i);
+      if (gi > -1) {
+        (function (g) {
+          var id = String(g.id), text = WORDS.slice(g.a, g.b + 1).join(' ');
+          if (g.pending) return nodes.push(html`<mark key=${'g' + id} className="hl wait" title="click to remove" onClick=${function () { if (Date.now() - g.at > 400) remove(g.id); }}>${text}</mark>`);   // 400 ms: a tap is followed by a mouse click from the browser; it must not remove the mark the tap just made
+          nodes.push(html`<${Popover} key=${'g' + id} trigger="click" placement="bottomLeft" open=${open === id} content=${pop(g)}
+              onOpenChange=${function (v) {
+                if (!v && Date.now() - openedAt.current < 400) return;   // a tap is followed by a mouse click from the browser; it must not close the card it just opened
+                setOpen(v ? id : null); setMore(false);
+              }}>
+            <mark className=${'hl' + (g.ai ? ' ai' : '') + (open === id ? ' on' : '')} style=${g.ai ? { animationDelay: ((g.a - S.ai[0][0]) * 60) + 'ms' } : null}>${text}</mark>
+          <//>`);
+        })(groups[gi]);
+        i = groups[gi].b + 1;
+      } else {
+        var on = sel && i >= Math.min(sel.a, sel.b) && i <= Math.max(sel.a, sel.b);
+        nodes.push(html`<span key=${'w' + i} data-i=${i} className=${'w' + (on ? ' pre' : '') + role(i)} style=${{ transition: 'color .4s, background .12s' }}>${WORDS[i]}</span>`);
+        i++;
+      }
+      if (i < WORDS.length) nodes.push(' ');
+    }
+
+    var pend = groups.filter(function (g) { return g.pending; }).length;
+    var waitLine = html`<span className="dim"><span className="spin" />analyzing<span className="cur" /></span>`;
+
+    // Sections under the text. Each appears when its action has run. No side panels.
+    var analysis = an.state !== 'no' && html`<div key="an">
+      ${an.state === 'loading' ? waitLine : S.parts ? html`<${React.Fragment}>
+        <div className="lbl rise">structure</div>
+        ${S.parts.map(function (x, k) {
+          return html`<div className="part rise" key=${k} style=${delay(k + 1)}><span className=${'r-' + x[0]}>${x[1]}</span><div>${x[2]} <span className="vi">· ${x[3]}</span></div></div>`;
+        })}
+        <div className="lbl rise" style=${Object.assign({ marginTop: '1.4vh' }, delay(6))}>grammar</div>
+        <ul className="pts rise" style=${delay(7)}>${S.points.map(function (q, n) { return html`<li key=${n}><${Bi} en=${q[0]} vi=${q[1]} /></li>`; })}</ul>
+      <//>` : html`<${React.Fragment}>
+        <div className="lbl rise">grammar, sentence by sentence</div>
+        ${S.sentences.map(function (x, k) {
+          return html`<div key=${k} className="rise" style=${Object.assign({ marginBottom: '1.2em' }, delay(k * 2 + 1))}>
+            <div style=${{ fontWeight: 700 }}>${x.s}</div><div className="vi">${x.vi}</div>
+            <ul className="pts">${x.pts.map(function (q, n) { return html`<li key=${n}><${Bi} en=${q[0]} vi=${q[1]} /></li>`; })}</ul>
+          </div>`;
+        })}
+      <//>`}
+    </div>`;
+    var better = bv.state !== 'no' && html`<div key="bv">
+      ${bv.state === 'loading' ? waitLine : html`<${React.Fragment}>
+        <div className="lbl rise">better version · ${S.better.label}</div>
+        <div className="diff add"><span className="acc">+</span><span>${S.better.fresh} <${Play} word=${S.better.fresh} lang="en-US" /></span></div>
+        <div className="lbl rise" style=${Object.assign({ marginTop: '1.4vh' }, delay(4))}>why it is better</div>
+        ${S.better.why.map(function (w, k) {
+          return html`<div className="why rise" key=${k} style=${delay(k + 5)}><span className="ln" style=${{ textAlign: 'left', padding: 0 }}>${k + 1}</span>
+            <div><div>${w[1]} <span className="tag">${w[0]}</span></div><div className="vi">${w[2]}</div></div></div>`;
+        })}
+      <//>`}
+    </div>`;
+    var both = analysis && better;
+
+    function stage(st, idle, busy, done, run) {
+      return html`<button className=${st.state === 'yes' ? 'done' : ''} onClick=${run}>${st.state === 'yes' ? done : st.state === 'loading' ? busy : idle}</button>`;
+    }
+    return html`<div className="view">
+      <${Header} ...${p} value=${WORDS.slice(0, 9).join(' ') + '…'} />
+      <div className="reader"><div className="textcol">
+        <div className="tgrid" style=${{ maxWidth: analysis || better ? 1120 : 720 }}>
+          <p className="read" ref=${pRef} onPointerDown=${down} onPointerMove=${move}>${nodes} <${Play} word=${WORDS.join(' ')} lang="en-US" /></p>
+          ${trans && html`<p className="vi trans rise">${S.vi}</p>`}
+          ${groups.length > 0 && html`<div className="chiprow"><span className="lbl" style=${{ display: 'inline', marginRight: '.8em' }}>marked</span>${groups.map(function (g) {
+            return html`<button key=${g.id} className=${'mchip' + (g.pending ? ' wait' : '')} style=${{ '--c': g.ai ? 'var(--k-ai)' : 'var(--k-you)' }} title=${g.pending ? 'waiting: press Enter to explain' : 'open its card'}
+              onClick=${function () { if (!g.pending) { openedAt.current = Date.now(); setMore(false); setOpen(String(g.id)); } }}>${g.saved ? '★ ' : ''}${phrase(g)}</button>`;
+          })}</div>`}
+          ${!analysis && !better && html`<div className="lbl" style=${{ marginTop: '2.4vh' }}>${matchMedia('(pointer:coarse)').matches ? 'tap a word, or press and hold, then drag across several. then tap “explain”' : 'click a word, or drag across several. then press ↵ to explain'}</div>`}
+          ${(analysis || better) && html`<div className=${'sec' + (both ? ' cols' : '')}>${analysis}${better}</div>`}
+        </div>
+      </div></div>
+      <${Foot} busy=${an.state === 'loading' || bv.state === 'loading'} starHelp="star: these sentences join listen and type in practice">
+        ${pend > 0 && html`<button key=${'go' + pend} className="go popin" onClick=${explain}>explain ${pend} ↵</button>`}
+        ${stage(an, 'analyze', 'analyzing…', '✓ analyzed', an.run)}
+        ${stage(bv, 'better version', 'writing…', '✓ better version', bv.run)}
+        <button onClick=${function () { setTrans(!trans); }}>${trans ? 'hide translation' : 'translate'}</button>
+      <//>
+    </div>`;
+  }
+
+  // ---------------- practice: due flashcards first, then a few sentences to listen to and type ----------------
+  var CARDS = [
+    { q: 'resilient', ipa: '/rɪˈzɪliənt/', en: 'able to recover quickly after something difficult', vi: 'có khả năng phục hồi nhanh sau khó khăn; kiên cường', eg: 'Small businesses proved remarkably resilient during the crisis.' },
+    { q: 'account for', ipa: '', en: 'to form a part of a total', vi: 'chiếm (một phần trong tổng số)', eg: 'Online sales soared in the third quarter, accounting for almost half of total revenue.' },
+    { q: 'mitigate', ipa: '/ˈmɪtɪɡeɪt/', en: 'to make something less harmful or serious', vi: 'làm giảm nhẹ (tác hại, mức độ nghiêm trọng)', eg: 'New flood barriers will mitigate the risk to coastal towns.' }
+  ];
+  var QUEUE = CARDS.map(function (c) { return { kind: 'card', c: c }; })
+    .concat([S_NEW, 'Small businesses proved remarkably resilient during the crisis.'].map(function (s) { return { kind: 'listen', s: s }; }));
+  function Practice(p) {
+    var ns = useState(0), n = ns[0], setN = ns[1];
+    var sh = useState(false), shown = sh[0], setShown = sh[1];
+    var vs = useState(''), typed = vs[0], setTyped = vs[1];
+    var rs = useState(null), result = rs[0], setResult = rs[1];   // dictation: null until checked
+    var done = n >= QUEUE.length, it = QUEUE[n] || {}, c = it.c;
+    function next() {
+      var nx = QUEUE[n + 1];
+      setN(n + 1); setShown(false); setTyped(''); setResult(null);
+      if (nx && nx.kind === 'listen') say(nx.s, 'en-US');
+    }
+    function enter() { if (result) next(); else if (typed.trim()) setResult(diffWords(typed, it.s)); }
+    useEffect(function () {   // keyboard first: space shows the answer, 1 2 3 grade it
+      function key(e) {
+        if (isTyping(e) || done || it.kind !== 'card') return;
+        if (!shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); setShown(true); }
+        else if (shown && /^[123]$/.test(e.key)) { e.preventDefault(); next(); }   // preventDefault: the digit must not land in the input that appears next
+      }
+      window.addEventListener('keydown', key);
+      return function () { window.removeEventListener('keydown', key); };
+    });
+    var right = result ? result.filter(function (t) { return t.op === 'ok'; }).length : 0;
+    var body = done ? html`<${Empty} description="all done. come back tomorrow." />`
+      : it.kind === 'card' ? html`<${React.Fragment}>
+          <h2 className="cardq">${c.q}</h2>
+          ${shown && html`<${React.Fragment}>
+            ${c.ipa && html`<${Space} size=${6} className="rise"><span className="dim">${c.ipa}</span><${Play} word=${c.q} lang="en-US" /><//>`}
+            <div className="rise" style=${delay(1)}>${c.en}</div>
+            <div className="vi rise" style=${delay(2)}>${c.vi}</div>
+            <div className="dim rise" style=${Object.assign({ fontStyle: 'italic' }, delay(3))}>› ${c.eg}</div>
+          <//>`}
+        <//>`
+      : html`<div className="dict" style=${{ textAlign: 'left' }}>
+          <${Flex} justify="space-between" align="center">
+            <span className="dim">listen, then type what you hear</span>
+            <${Space} size=${8}><${Button} type="primary" onClick=${function () { say(it.s, 'en-US'); }}>▶ play<//><${Button} onClick=${function () { say(it.s, 'en-US', 0.7); }}>slow<//><//>
+          <//>
+          <${Input} className="dictin" size="large" autoFocus=${!framed} prefix=${html`<span className="acc">❯</span>`} suffix=${html`<kbd>↵</kbd>`}
+            placeholder="type here" value=${typed} readOnly=${!!result} onChange=${function (e) { setTyped(e.target.value); }} onPressEnter=${enter} style=${{ margin: '2vh 0' }} />
+          ${result && html`<div>
+            <div className="lbl rise">you heard ${right} of ${words(it.s).length} words</div>
+            <div className="rise" style=${delay(1)}>${result.map(function (t, k) {
+              return html`<span key=${k} className=${'tok ' + t.op} title=${t.op === 'miss' ? 'look up this word' : null} onClick=${t.op === 'miss' ? function () { p.go('word'); } : null}>${t.w}</span>`;
+            })}</div>
+            <div className="diff add" style=${{ marginTop: '1.6vh' }}><span className="acc">+</span><span>${it.s}</span></div>
+            <div className="dim rise" style=${Object.assign({ marginTop: '1vh' }, delay(3))}><span style=${{ color: 'var(--k-red)', textDecoration: 'line-through' }}>typed wrong</span> · <span className="acc">missed, click to look up</span></div>
+          </div>`}
+        </div>`;
+    var foot = done ? null
+      : it.kind === 'card' ? (shown
+          ? html`<${Flex} gap=${8}><${Button} danger block onClick=${next}>forgot <kbd>1</kbd><//><${Button} block onClick=${next}>hard <kbd>2</kbd><//><${Button} type="primary" block onClick=${next}>easy <kbd>3</kbd><//><//>`
+          : html`<${Button} type="primary" block onClick=${function () { setShown(true); }}>show answer <kbd>space</kbd><//>`)
+      : html`<${Button} type="primary" block disabled=${!result && !typed.trim()} onClick=${enter}>${result ? 'next' : 'check'} <kbd>↵</kbd><//>`;
+    return html`<div className="view">
+      <${Header} ...${p} />
+      <${Flex} className="fill" vertical align="center" style=${{ padding: '3vh 24px 4vh' }}>
+        <div style=${{ width: '100%', maxWidth: 460 }}>
+          <${Flex} justify="space-between"><span className="lbl">practice · ${done ? 'done' : it.kind === 'card' ? 'card' : 'listen and type'}</span><span className="dim">${done ? 'all done' : (n + 1) + '/' + QUEUE.length}</span><//>
+          <${Progress} percent=${Math.min(100, n / QUEUE.length * 100)} showInfo=${false} size="small" strokeColor="#7ee787" trailColor="#232836" />
+        </div>
+        <${Flex} key=${n} className="cardwrap" vertical align="center" justify="center" gap=${10} style=${{ flex: 1, minHeight: 0, width: '100%', maxWidth: 720, textAlign: 'center' }}>${body}<//>
+        ${foot && html`<div key=${n + (shown ? 'g' : 's') + (result ? 'r' : '')} className="rise" style=${{ width: '100%', maxWidth: 460 }}>${foot}</div>`}
+      <//>
+    </div>`;
+  }
+
+  // ---------------- library: collections, notes, level, export ----------------
+  var ITEMS = [
+    { k: 'word', t: 'resilient', d: 'able to recover quickly after something difficult', star: true, due: 'due today', now: true },
+    { k: 'phrase', t: 'account for', d: '“…accounting for almost half of total revenue.”', star: true, due: 'in 3 days' },
+    { k: 'text', t: 'Online sales soared in the third quarter…', d: '2 sentences · 2 marks', star: true, due: 'listen and type' },
+    { k: 'note', t: 'Task 1: describing trends', d: 'Verb + adverb (rose sharply) or adjective + noun (a sharp rise)…' },
+    { k: 'word', t: 'mitigate', d: 'to make something less harmful or serious' }
+  ];
+  function Library(p) {
+    var counts = [7, 42, 63, 9, 5];
+    var cs = useState('IELTS Writing'), cur = cs[0], setCur = cs[1];
+    var qs = useState(''), q = qs[0], setQ = qs[1];
+    var ns = useState(null), note = ns[0], setNote = ns[1];           // the note being edited, or null
+    var st = useState({}), flip = st[0], setFlip = st[1];             // stars toggled in this session
+    var xs = useState(false), exported = xs[0], setExported = xs[1];
+    var es = useState([]), extra = es[0], setExtra = es[1];             // collections made in this session
+    var as = useState(false), adding = as[0], setAdding = as[1];
+    var all = COLLS.concat(extra), idx = all.indexOf(cur);
+    function addColl(e) { var v = e.target.value.trim(); setAdding(false); if (!v || all.indexOf(v) > -1) return; setExtra(extra.concat([v])); setCur(v); setQ(''); setNote(null); }
+    var list = ITEMS.filter(function (x, k) { return idx < COLLS.length && (idx === 1 || (k + idx) % 2 === 0); })   // sample data: other collections show a part of the list
+      .filter(function (x) { return (x.t + ' ' + x.d).toLowerCase().indexOf(q.trim().toLowerCase()) > -1; });
+    function openItem(x) { if (x.k === 'note') setNote({ t: x.t, d: x.d }); else p.go(x.k === 'text' ? 'text' : 'word'); }
+    function starred(x) { return !!x.star !== !!flip[x.t]; }
+    var menu = all.map(function (c, i) { return { key: c, label: html`<${Flex} justify="space-between" align="center"><span>${c}</span><span className="dim">${counts[i] || 0}</span><//>` }; });
+    return html`<div className="view">
+      <${Header} ...${p} />
+      <div className="lib">
+        <nav>
+          <${Menu} mode="inline" selectedKeys=${[cur]} onClick=${function (e) { setCur(e.key); setQ(''); setNote(null); }} items=${menu} style=${{ border: 0, background: 'transparent' }} />
+          ${adding ? html`<${Input} autoFocus placeholder="name, then ↵" onPressEnter=${addColl} onBlur=${function () { setAdding(false); }} style=${{ marginTop: 8 }} />`
+            : html`<${Button} type="dashed" block style=${{ marginTop: 8 }} onClick=${function () { setAdding(true); }}>+ new collection<//>`}
+          <div className="navfoot">
+            <div className="lbl">settings</div>
+            <${Flex} justify="space-between" align="center" style=${{ marginBottom: 8 }}><span>my level</span>
+              <select aria-label="My level" defaultValue="B1">${['A2', 'B1', 'B2', 'C1'].map(function (l) { return html`<option key=${l}>${l}</option>`; })}</select><//>
+            <${Button} block className=${exported ? 'popin' : ''} onClick=${function () { setExported(true); }}>${exported ? 'exported ✓' : 'export all (JSON)'}<//>
+          </div>
+        </nav>
+        <main>${note ? html`<div className="rise">
+            <${Flex} align="center" gap=${12} style=${{ marginBottom: '1.6vh' }}>
+              <${Button} onClick=${function () { setNote(null); }}>← back<//><span className="dim" style=${{ marginLeft: 'auto' }}><span className="acc">●</span> saved</span>
+            <//>
+            <${Input} className="notet" size="large" variant="borderless" placeholder="title" defaultValue=${note.t} style=${{ fontWeight: 700, padding: 0, marginBottom: 8 }} />
+            <${Input.TextArea} className="noteb" variant="borderless" autoSize=${{ minRows: 8, maxRows: 16 }} placeholder="write your note" defaultValue=${note.d} style=${{ padding: 0 }} />
+          </div>` : html`<${React.Fragment}>
+          <${Flex} align="center" gap=${12} wrap="wrap" style=${{ marginBottom: '1vh' }}>
+            <h2 style=${{ margin: '0 auto 0 0', fontSize: '1.25em' }}>${cur} <span className="dim" style=${{ fontWeight: 400, fontSize: '.8em' }}>${counts[idx] || 0} items${idx === 0 ? ' · everything you looked up lands here' : ''}</span></h2>
+            <${Input} placeholder="filter" allowClear value=${q} onChange=${function (e) { setQ(e.target.value); }} style=${{ width: 150 }} />
+            <${Button} onClick=${function () { setNote({ t: '', d: '' }); }}>+ new note<//>
+          <//>
+          ${!list.length && html`<${Empty} description=${idx < COLLS.length ? "nothing matches" : "empty. star or move items here."} />`}
+          ${list.map(function (x, k) {
+            return html`<div className="item rise" key=${cur + x.t} style=${delay(k)} onClick=${function () { openItem(x); }}>
+              ${x.k === 'note' ? html`<span className="st" />` : html`<button className=${'st' + (starred(x) ? ' on' : '')} aria-label=${starred(x) ? 'Take out of practice' : 'Put into practice'} title=${starred(x) ? 'in practice' : 'not in practice'}
+                onClick=${function (e) { e.stopPropagation(); var f = Object.assign({}, flip); f[x.t] = !f[x.t]; setFlip(f); }}>${starred(x) ? '★' : '☆'}</button>`}
+              <span className=${'kind k-' + x.k}>${x.k}</span>
+              <div style=${{ flex: 1, minWidth: 0 }}><div className="t">${x.t}</div><div className="dim">${x.d}</div></div>
+              ${starred(x) && x.due && html`<span style=${{ whiteSpace: 'nowrap', color: x.now ? 'var(--k-red)' : 'var(--k-dim)' }}>${x.due}</span>`}
+            </div>`;
+          })}
+        <//>`}</main>
+      </div>
+    </div>`;
+  }
+
+  // ---------------- shell ----------------
+  var SCREENS = [
+    { value: 'home', label: 'home' }, { value: 'word', label: 'page: word' }, { value: 'sentence', label: 'page: sentence' },
+    { value: 'text', label: 'page: text' }, { value: 'practice', label: 'practice' }, { value: 'library', label: 'library' }
+  ];
+  var THEME = {
+    algorithm: antd.theme.darkAlgorithm,
+    token: { colorPrimary: '#7ee787', colorTextLightSolid: '#0f1115', colorBgBase: '#0f1115', colorBgContainer: '#151821', colorBgElevated: '#1a1e29',
+             colorBorder: '#2c3344', colorBorderSecondary: '#232836', colorText: '#d5d9e0', colorError: '#ff7b72', fontFamily: MONO, fontSize: 13, borderRadius: 4 },
+    components: { Menu: { itemBg: 'transparent', itemSelectedBg: '#1c2330', itemSelectedColor: '#7ee787', activeBarBorderWidth: 0 }, Tooltip: { colorTextLightSolid: '#d5d9e0' } }
+  };
+  var ABBR = /\b(?:Mr|Mrs|Ms|Dr|Prof|St|No|vs|etc|e\.g|i\.e|a\.m|p\.m|U\.S|U\.K)\.(?=\s)/gi;
+  function App() {
+    var start = location.hash.slice(1);
+    var s = useState(SCREENS.some(function (x) { return x.value === start; }) ? start : 'home'), screen = s[0], go = s[1];
+    useEffect(function () {   // "/" jumps to the input, like a code editor's command bar
+      function key(e) {
+        if (e.key !== '/' || isTyping(e)) return;
+        var el = document.querySelector('.cmd input'); if (el) { e.preventDefault(); el.focus(); }
+      }
+      window.addEventListener('keydown', key);
+      return function () { window.removeEventListener('keydown', key); };
+    }, []);
+    // Two cases only: a word (or short phrase), or a text. One sentence and a long text open the same page.
+    function route(v) {
+      v = (v || '').trim(); if (!v) return;
+      var plain = v.replace(ABBR, function (m) { return m.replace(/\./g, ''); });   // "Dr." does not end a sentence
+      go(v.split(/\s+/).length <= 4 && !/[.!?]$/.test(v) ? 'word' : /[.!?]["'”’)\]]*\s+\S/.test(plain) ? 'text' : 'sentence');
+    }
+    var p = { go: go, route: route, screen: screen };
+    var view = screen === 'home' ? html`<${Home} key="home" ...${p} />` : screen === 'word' ? html`<${Word} key="word" ...${p} />`
+      : screen === 'sentence' ? html`<${TextPage} key="sentence" sample=${SENT} ...${p} />` : screen === 'text' ? html`<${TextPage} key="text" sample=${PARA} ...${p} />`
+      : screen === 'practice' ? html`<${Practice} key="practice" ...${p} />` : html`<${Library} key="library" ...${p} />`;
+    return html`<${ConfigProvider} theme=${THEME}>
+      <div className="app" style=${{ fontSize: 13 }}>
+        <${Flex} className="strip" align="center" gap=${8} wrap="wrap">
+          <span className="dim" style=${{ fontSize: 12 }}>mockup screen:</span>
+          <${Segmented} size="small" options=${SCREENS} value=${screen} onChange=${go} />
+          <span className="dim" style=${{ fontSize: 12, marginLeft: 'auto' }}>sample data only. no AI, no saving.</span>
+        <//>
+        ${view}
+      </div>
+    <//>`;
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
+})();
+</script>
+</body>
+</html>
