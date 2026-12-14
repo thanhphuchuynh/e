@@ -10,3 +10,7 @@ test("keys typed in a text field do nothing", () => {
   expect(practiceKey(" ", true, false)).toBeNull();
 });
 test("a grade before the answer is shown does nothing", () => expect(practiceKey("1", false, false)).toBeNull());
+test("keys with Ctrl, Cmd or Alt are left to the browser", () => {
+  expect(practiceKey("3", false, true, true)).toBeNull();
+  expect(practiceKey(" ", false, false, true)).toBeNull();
+});

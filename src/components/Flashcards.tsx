@@ -6,6 +6,7 @@ import type { WordAnswer } from "@/lib/word";
 import type { Grade } from "@/lib/schedule";
 import { practiceKey } from "@/lib/practice-keys";
 import { PlayButton } from "./PlayButton";
+import { isTextField } from "./LookupInput";
 
 export type Card = { id: string; text: string; word: WordAnswer | null };
 
@@ -37,8 +38,7 @@ export function Flashcards({ cards }: { cards: Card[] }) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      const el = document.activeElement;
-      const action = practiceKey(e.key, !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA"), revealed);
+      const action = practiceKey(e.key, isTextField(document.activeElement), revealed, e.metaKey || e.ctrlKey || e.altKey);
       if (!action || !card) return;
       e.preventDefault();
       if (action === "show") setRevealed(true); else grade(action);
