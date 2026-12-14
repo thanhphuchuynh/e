@@ -1,0 +1,44 @@
+:root {
+  --k-bg: #0f1115; --k-fg: #d5d9e0; --k-dim: #7b8394; --k-line: #232836; --k-panel: #151821;
+  --k-acc: #7ee787; --k-you: #e3b341; --k-ai: #79c0ff; --k-vi: #5fd4c0; --k-red: #ff7b72; --k-type: #d2a8ff;
+  --i: 0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--k-bg); color: var(--k-fg);
+  font-family: var(--k-mono), ui-monospace, monospace; font-size: 13px; line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+a:hover { color: var(--k-acc); }
+.dim { color: var(--k-dim); }
+.vi { color: var(--k-vi); }
+.lbl { color: var(--k-dim); }
+
+/* motion (copied from the mockup) */
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes fade { from { opacity: 0 } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px) } }
+@keyframes slide { from { opacity: 0; transform: translateX(64px) } }
+@keyframes popin { 40% { transform: scale(1.3) } }
+@keyframes print { from { clip-path: inset(0 100% 0 0) } to { clip-path: inset(0 0 0 0) } }
+@keyframes enter { from { opacity: 0; transform: translateY(14px) } }
+@keyframes flash { from { background-color: color-mix(in srgb, var(--c) 55%, transparent) } }
+@keyframes spin { to { transform: translateX(-4ch) } }
+
+.rise { animation: rise .45s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 70ms); }
+.print { animation: print .5s steps(30) both; animation-delay: calc(var(--i) * 70ms); }
+.enter { animation: enter .45s cubic-bezier(.2,.8,.2,1) both; }
+.fade { animation: fade .45s both; }
+.slide { animation: slide .42s cubic-bezier(.2,.8,.2,1) both; }
+.popin { animation: popin .32s; }
+.flash { animation: flash .7s ease-out; }
+.cur { display: inline-block; width: .55em; height: 1.05em; background: var(--k-acc); vertical-align: text-bottom; margin-left: .15em; animation: blink 1s steps(1) infinite; }
+.spin { display: inline-block; width: 1ch; overflow: hidden; white-space: nowrap; vertical-align: bottom; margin-right: .6ch; color: var(--k-acc); }
+.spin::before { content: '|/-\\'; display: inline-block; animation: spin .5s steps(4) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
