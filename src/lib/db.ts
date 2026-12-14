@@ -1,4 +1,9 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
+
+// Local development: docker-compose.yml runs Postgres behind Neon's HTTP proxy.
+if (process.env.DATABASE_URL?.includes("db.localtest.me")) {
+  neonConfig.fetchEndpoint = (host) => `http://${host}:4444/sql`;
+}
 
 export type Db = { query<T = Record<string, unknown>>(text: string, params?: unknown[]): Promise<T[]> };
 

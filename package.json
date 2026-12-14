@@ -8,8 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "db:schema": "tsx scripts/db-schema.ts",
-    "ai:smoke": "tsx scripts/ai-smoke.ts"
+    "db:schema": "tsx scripts/db-schema.mts",
+    "ai:smoke": "tsx scripts/ai-smoke.mts"
   },
   "dependencies": {
     "@ant-design/nextjs-registry": "^1.3.0",

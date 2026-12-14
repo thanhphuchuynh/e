@@ -66,3 +66,8 @@ test("jsonSchemaFor closes every object and requires every key", () => {
   walk(s);
   expect(s.properties.b.properties.c).toBeDefined();
 });
+
+test("401 says the key is missing or wrong", async () => {
+  try { await run(fakeFetch(401, { error: { message: "No auth" } })); throw new Error("did not reject"); }
+  catch (e) { expect((e as AIError).message).toMatch(/OPENROUTER_API_KEY/); }
+});

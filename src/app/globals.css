@@ -42,3 +42,12 @@ a:hover { color: var(--k-acc); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* frame: desktop fills the window, only the content area scrolls; phone scrolls normally */
+.frame { height: 100dvh; display: grid; grid-template-rows: auto 1fr auto; }
+.frame > .content { overflow: auto; padding: 24px 20px; }
+@media (max-width: 720px) {
+  .frame { height: auto; min-height: 100dvh; }
+  .frame > .content { overflow: visible; }
+  header { flex-wrap: wrap; }
+}

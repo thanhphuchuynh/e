@@ -60,6 +60,7 @@ export async function callAI<T>(args: {
     }),
   });
   if (res.status === 402) throw new AIError("no_credit");
+  if (res.status === 401) throw new AIError("http", "The AI key is missing or wrong. Check OPENROUTER_API_KEY.");
   if (!res.ok) throw new AIError("http", `${MESSAGES.http} (HTTP ${res.status})`);
 
   const data = await res.json();
