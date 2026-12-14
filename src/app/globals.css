@@ -51,3 +51,10 @@ a:hover { color: var(--k-acc); }
   .frame > .content { overflow: visible; }
   header { flex-wrap: wrap; }
 }
+
+/* word page */
+.play { background: none; border: 0; padding: 0; font: inherit; color: var(--k-acc); cursor: pointer; }
+.play:disabled { cursor: default; }
+.chip { display: inline-block; border: 1px solid var(--k-line); padding: 0 8px; margin: 0 6px 6px 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 40px; max-width: 1100px; }
+@media (max-width: 720px) { .cols { grid-template-columns: 1fr; gap: 20px; } }
