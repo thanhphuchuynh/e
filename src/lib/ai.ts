@@ -56,7 +56,7 @@ export async function callAI<T>(args: {
       messages: [{ role: "system", content: system }, { role: "user", content: user }],
       reasoning: { enabled: false },
       response_format: { type: "json_schema", json_schema: { name: action, strict: true, schema: jsonSchemaFor(schema) } },
-      provider: { require_parameters: true },
+      provider: { require_parameters: true, sort: "throughput" }, // fastest provider first
     }),
   });
   if (res.status === 402) throw new AIError("no_credit");
