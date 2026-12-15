@@ -64,3 +64,12 @@ test("lists are cut to the spec limits before saving", async () => {
   expect(c.usage.length).toBe(2);
   expect(c.meanings[0].examples.length).toBe(2);
 });
+
+test("AI that rejects a word but suggests the same word is asked once more", async () => {
+  const replies = [answer({ recognized: false, didYouMean: ["hello", "hollow"] }), answer({ headword: "hello" })];
+  const calls: string[] = [];
+  const ask = async (input: string) => { calls.push(input); return replies[calls.length - 1]; };
+  const r = await lookupWord(db, "Hello", ask);
+  expect(r.status).toBe("kept");
+  expect(calls).toEqual(["Hello", "Hello"]);
+});
