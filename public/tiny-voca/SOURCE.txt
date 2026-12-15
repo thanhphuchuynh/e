@@ -1,0 +1,4 @@
+tiny-voca, vendored from https://github.com/n4ze3m/tiny-voca
+commit 8ecb8f250ef9a7fea00a885662b80053e9de81ed (2026-12-06), files from js/
+model: gguf/tiny-voca-js.gguf from https://huggingface.co/n4ze3m/tiny-voca
+License: Apache-2.0 (code and weights).
