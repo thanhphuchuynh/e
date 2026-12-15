@@ -25,7 +25,7 @@ test("sends the OpenRouter body the spec pins", async () => {
   expect(r.reasoning).toEqual({ enabled: false });
   expect(r.response_format.type).toBe("json_schema");
   expect(r.response_format.json_schema.strict).toBe(true);
-  expect(r.provider).toEqual({ require_parameters: true });
+  expect(r.provider).toEqual({ require_parameters: true, sort: "throughput" });
   expect(r.max_tokens).toBe(100);
   expect(r.messages).toEqual([{ role: "system", content: "SYS" }, { role: "user", content: "resilient" }]);
 });
